@@ -7,6 +7,7 @@ Przeczytaj [opis projektu](README.md), [plan rozwoju](ROADMAP.md) oraz [standard
 - Organizator ma skonfigurować imprezę na jednej sali w minutę. Dwa style, dwa wybory źródła, plan, podgląd i start powinny mieścić się w głównym oknie. Dodatkowe opcje pokazuj na żądanie.
 - Interfejs i dokumentację użytkową pisz po polsku. Zachowaj nazwę AutoDJ Shift i angielskie hasło marki.
 - Ustawienia przechowuj lokalnie. Bez kont AutoDJ Shift, własnego serwera i obowiązkowego połączenia z internetem przy pracy z lokalnymi plikami.
+- Przed startem użyj widoku Minimal (A). Po uruchomieniu automatu pokaż Live (C). „Edytuj plan” otwiera formularz Minimal nad bieżącą sesją. Jeśli jest dostępny widok Studio (B), współdzieli z Live jeden zegar, plan, pozycje i stan odtwarzania.
 - Podczas odtwarzania oddziel edytowany formularz od aktywnego planu. „Wprowadź zmiany” ma sprawdzić cały formularz przed zastosowaniem. Przy błędzie zachowaj działający plan. „Anuluj” odrzuca szkic. Samo wpisywanie nie może sterować dźwiękiem.
 
 ## Architektura docelowa
@@ -14,6 +15,7 @@ Przeczytaj [opis projektu](README.md), [plan rozwoju](ROADMAP.md) oraz [standard
 - Pierwsze wydanie na Windows 10 i 11. Użyj Tauri z interfejsem React i TypeScript. Natywne integracje Windows umieść po stronie Tauri. Zachowaj niezależność widoków i reguł harmonogramu od API Windows, aby można je było wykorzystać w przeglądarce.
 - Oddziel wyliczanie planu od wykonania komend odtwarzacza. Harmonogram powinien przyjmować czas i zdarzenia jako dane wejściowe. W testach symuluj upływ minut bez czekania w czasie rzeczywistym.
 - Dla obu stylów udostępnij ten sam wybór źródeł. Uwzględnij pliki lokalne, Spotify Desktop oraz link do SoundCloud lub Mixcloud. Traktuj sposób odtwarzania (piosenki lub set) oddzielnie od rodzaju źródła.
+- Pozwól zapisać lokalnie nazwę i dowolny poprawny adres HTTP lub HTTPS do seta dla obu stylów. Zachowuj parametry adresu i rozpoznawaj serwis po nazwie hosta. Zapis odnośnika jest niezależny od obsługi odtwarzania oraz zatwierdzenia zmian planu. Nie pobieraj nagrania przy zapisie i nie umieszczaj prywatnych adresów w repozytorium ani logach.
 - Każde źródło powinno zgłaszać obsługiwane operacje. Sprawdź wykrywanie końca, pauzę, wznowienie, pozycję, głośność i następny utwór. Zweryfikuj, czy dwa style mogą współdzielić usługę bez utraty pozycji. Wyjaśniaj użytkownikowi konkretne ograniczenia wykryte w testach.
 - Zewnętrzny odtwarzacz może zareagować z opóźnieniem. Powiąż zdarzenie z aktywnym źródłem i bieżącym utworem. Ponowne zgłoszenie końca nie może wywołać drugiego przełączenia.
 

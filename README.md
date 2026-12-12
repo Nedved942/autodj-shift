@@ -27,11 +27,15 @@ W tym przykładzie opóźnienie skraca kolejny blok. Godziny następnych zmian p
 
 Tak ma wyglądać pierwsze uruchomienie przy przygotowanych źródłach muzyki.
 
-1. Nazwij oba style i dla każdego wybierz pliki lokalne, Spotify Desktop albo link do SoundCloud lub Mixcloud.
+1. Nazwij oba style i dla każdego wybierz pliki lokalne, Spotify Desktop albo link do nagrania. Link możesz wkleić bezpośrednio lub wybrać z zapisanych setów.
 2. Wybierz sposób zmiany stylów. Ustaw długości bloków, wpisz konkretne godziny albo podaj godzinę startu i długości bloków w trybie hybrydowym.
 3. Sprawdź podgląd najbliższych zmian i kliknij **Uruchom automat**.
 
-Podczas imprezy na głównym ekranie mają być widoczne aktualny styl, odtwarzany materiał i najbliższa zmiana. Przycisk **Wprowadź zmiany** pozwoli poprawić plan bez przerywania muzyki w trakcie edycji.
+Po uruchomieniu automatu ekran konfiguracji **Minimal** ustąpi miejsca widokowi **Live**. Zobaczysz w nim aktualny styl, odtwarzany materiał i najbliższą zmianę. Przycisk **Edytuj plan** otworzy ten sam formularz co przed startem. Muzyka będzie grała dalej według aktywnego planu. Wybierz **Wprowadź zmiany**, aby zatwierdzić poprawki, albo **Anuluj**, by je odrzucić.
+
+## Zapisane sety
+
+Dla obu stylów planujemy pole **Link do nagrania**. Wklej adres, nadaj mu nazwę i wybierz **Zapisz w setach**. Przy kolejnej imprezie wybierz pozycję z lokalnej listy. Zapis dotyczy nazwy i linku. Możliwość sterowania nagraniem zależy od integracji ze źródłem. W pierwszej kolejności sprawdzimy SoundCloud i Mixcloud.
 
 ## Platforma i instalacja
 

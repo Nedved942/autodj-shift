@@ -49,6 +49,12 @@ Gradient fiolet–cyjan wyróżnia znak i słowo „Shift”. W interfejsie stos
 
 Godziny pokazuj w formacie 24-godzinnym, np. „22:40”. Odróżniaj godzinę zmiany od pozostałego czasu za pomocą etykiet. Zadbaj o polskie znaki i stabilną szerokość cyfr w licznikach.
 
+## Wybrany układ
+
+- **Minimal (A)** przed startem. Dwie karty stylów obok siebie, pod nimi harmonogram i jedna główna akcja „Uruchom automat”.
+- **Live (C)** po uruchomieniu automatu. Wyróżnij aktualny styl, duży licznik i godzinę następnej zmiany. „Edytuj plan” otwiera formularz Minimal nad działającą sesją.
+- **Studio (B)** pozostaje opcjonalnym widokiem szczegółowym. Pokazuje oba źródła i harmonogram tej samej imprezy. Przełączanie widoku zachowuje zegar i stan odtwarzania.
+
 ## Widok podczas imprezy
 
 Najważniejsze informacje mają być czytelne z odległości. Przykładowy układ treści w trakcie odtwarzania wygląda tak.
