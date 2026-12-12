@@ -33,11 +33,11 @@ Przeczytaj [opis projektu](README.md), [plan rozwoju](ROADMAP.md) oraz [standard
 3. Przy włączonym przejściu rozpocznij wyciszanie odpowiednio przed granicą. Po wznowieniu wróć łagodnie do poprzedniego poziomu. Steruj tylko wybranym źródłem, bez zmieniania globalnej głośności Windows.
 4. Rozróżniaj polecenie „Następny utwór” od zmiany stylu. W widoku grania pokazuj planowaną godzinę i stan „Czekam na koniec utworu”, gdy trwa opóźnienie.
 
-W wydaniu testowym przyjęto następujące zachowanie. Po przekroczeniu kilku godzin przełączenia pomijamy nieaktualne bloki. Po końcu pliku przechodzimy do kolejnego w zapętlonej kolejce. Zatwierdzony szkic obowiązuje od następnej zmiany. Przed zmianą tych reguł sprawdź scenariusze w `tests/player.test.mjs`.
+W wydaniu testowym przyjęto następujące zachowanie. Po przekroczeniu kilku godzin przełączenia pomijamy nieaktualne bloki. Po końcu pliku przechodzimy do kolejnego w zapętlonej kolejce. Po zatwierdzeniu godzina najbliższej zmiany oraz minuty aktywnego stylu od razu zmieniają bieżący licznik. Piosenka nadal wybrzmiewa do końca. Pozostałe zmiany szkicu obowiązują od następnego przełączenia. Hybryda z opcją „Graj od razu” liczy kolejne pełne bloki od podanej godziny pierwszej zmiany. Przed zmianą tych reguł sprawdź scenariusze w `tests/player.test.mjs`.
 
 ## Weryfikacja zmian
 
-- Z katalogu głównego uruchom `npm ci`, `npm test` oraz `npm run build`. Do testu z generowanymi plikami WAV służy `npm run test:audio`. Skrypt korzysta z Edge lub ze ścieżki do Chromium w `CHROMIUM_PATH`. Instalator buduje GitHub Actions na Windows. Aktualizuj pliki blokady zależności razem ze zmianą ich wersji.
+- Z katalogu głównego uruchom `npm ci`, `npm test` oraz `npm run build`. Do testu z generowanymi plikami WAV, edycji Live i symulacji odpowiedzi odtwarzaczy internetowych służy `npm run test:audio`. Skrypt korzysta z Edge lub ze ścieżki do Chromium w `CHROMIUM_PATH`. Instalator buduje GitHub Actions na Windows. Aktualizuj pliki blokady zależności razem ze zmianą ich wersji.
 
 - Dla harmonogramu sprawdzaj co najmniej 10/20 i 15/15 minut, północ, opóźniony koniec piosenki, równoczesne zdarzenia, kilka powrotów do setu oraz edycję i anulowanie planu. Porównaj wyniki z przykładem w README.
 - Testy integracji na Windows wykonuj z rzeczywistymi odtwarzaczami. Sprawdź utratę sieci, zamknięcie odtwarzacza i błędny link. Zapewnij czytelny stan i dostęp do sterowania ręcznego. Test symulowany opisz jako symulację.

@@ -1,10 +1,10 @@
 # Plan rozwoju AutoDJ Shift
 
-**Stan wersji 0.1.0** · Działają dwie kolejki plików lokalnych, rotacja, trzy tryby harmonogramu, ustawienia lokalne, widoki Minimal, Live i Studio, oś czasu, edycja od kolejnego bloku oraz opcjonalne wyciszanie lokalnych setów. Dodano eksperymentalną integrację Spotify Desktop dla Windows. Testy automatyczne Spotify wykorzystują symulowaną sesję.
+**Stan wersji 0.2.0** · Działają dwie kolejki plików lokalnych, rotacja, trzy tryby harmonogramu, ustawienia lokalne, widoki Minimal, Live i Studio, oś czasu oraz wyciszanie lokalnych setów. W Live możesz zmienić najbliższą godzinę albo wybrać „Po tym utworze”. Tryb hybrydowy pozwala zacząć od razu i wpisać godzinę pierwszej zmiany. Dodano lokalną listę nazwanych linków oraz odtwarzacze SoundCloud i Mixcloud w wersji beta. Spotify Desktop pozostaje w wersji beta na Windows.
 
-**Najbliższy krok** · Na komputerze docelowym sprawdzić pełny cykl Spotify → lokalny set → Spotify, ponowne otwarcie programu i pierwszą konfigurację przez nową osobę. Kolejny etap integracji obejmuje zapisywanie linków i odtwarzanie z SoundCloud oraz Mixcloud.
+**Najbliższy krok** · Na komputerze docelowym sprawdzić pełny cykl Spotify → lokalny set → Spotify, a następnie pliki → set internetowy → pliki → wznowienie seta dla obu usług. Osobno sprawdzić dwa sety jednego serwisu, wolną sieć, odmowę autoodtwarzania i ponowne otwarcie programu. Testy automatyczne korzystają z symulowanych odpowiedzi usług.
 
-Numery poniżej porządkują plan prac. Część funkcji z późniejszych etapów można już testować w 0.1.0. Samo dodanie kodu nie oznacza zakończenia prób na sali.
+Numery poniżej porządkują plan prac. Część funkcji z późniejszych etapów można już testować w 0.2.0. Samo dodanie kodu nie oznacza zakończenia prób na sali.
 
 ## Przygotowanie
 
