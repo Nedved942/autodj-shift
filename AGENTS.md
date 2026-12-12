@@ -39,3 +39,11 @@ Do ustalenia przed wdrożeniem obsługi wyjątków pozostają utwór przekraczaj
 - Korzystaj z poleceń dostępnych w aktualnym projekcie. Gdy pojawi się kod, dodaj sprawdzone polecenia uruchamiania, testów i budowania do README. Podaj wykonane testy oraz to, czego nie udało się sprawdzić.
 - Przy zmianie funkcji aktualizuj odpowiedni dokument i kryteria w ROADMAP. Zachowuj rozróżnienie między planem, testem i wydaniem. Decyzja o licencji jest otwarta.
 - Repozytorium jest publiczne. Nie dodawaj tokenów, kluczy podpisu, prywatnych ustawień ani utworów użytkownika. Instalatory publikuj w GitHub Releases. Aktualizację weryfikuj przed instalacją i wykonuj ją poza aktywną imprezą.
+
+## Commity
+
+Pisz komunikaty commitów po angielsku zgodnie z Conventional Commits. Używaj formatu `type(scope): description`. Zakres jest opcjonalny. Dobieraj typ do zmiany, np. `feat`, `fix`, `docs`, `test`, `refactor` lub `chore`.
+
+- `feat(schedule): preview upcoming style changes`
+- `fix(player): resume a set from the saved position`
+- `docs: clarify the setup flow`
