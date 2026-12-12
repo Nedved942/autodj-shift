@@ -1,6 +1,10 @@
 # Plan rozwoju AutoDJ Shift
 
-**Najbliższy krok** · Sprawdzić z nową osobą, czy potrafi skonfigurować imprezę w ciągu minuty. Numery wersji wyznaczają proponowaną kolejność prac. Zaznaczamy etap jako zakończony po sprawdzeniu jego wyniku.
+**Stan wersji 0.1.0** · Działają dwie kolejki plików lokalnych, rotacja, trzy tryby harmonogramu, ustawienia lokalne, widoki Minimal, Live i Studio, oś czasu, edycja od kolejnego bloku oraz opcjonalne wyciszanie lokalnych setów. Dodano eksperymentalną integrację Spotify Desktop dla Windows. Testy automatyczne Spotify wykorzystują symulowaną sesję.
+
+**Najbliższy krok** · Na komputerze docelowym sprawdzić pełny cykl Spotify → lokalny set → Spotify, ponowne otwarcie programu i pierwszą konfigurację przez nową osobę. Kolejny etap integracji obejmuje zapisywanie linków i odtwarzanie z SoundCloud oraz Mixcloud.
+
+Numery poniżej porządkują plan prac. Część funkcji z późniejszych etapów można już testować w 0.1.0. Samo dodanie kodu nie oznacza zakończenia prób na sali.
 
 ## Przygotowanie
 
@@ -35,8 +39,7 @@ Osoba, która wcześniej nie widziała programu, dostaje gotową playlistę i li
 ## Dalsze kierunki
 
 - Wyszukiwanie setów po tytule lub nazwie DJ-a w SoundCloud i Mixcloud z opcją zapisania wyniku. Najpierw sprawdzić dostęp do wyszukiwania w każdej usłudze.
-- Opcjonalny widok Studio z podglądem obu źródeł. Przejście z Live i z powrotem zachowuje odtwarzanie oraz pozycję w secie.
-
+- Rozszerzenie widoku Studio o niezależne sterowanie poziomem dźwięku tam, gdzie pozwala na to źródło.
 - Tempo dla każdego stylu i docelowe BPM. Najpierw ocenić jakość zmiany tempa bez zmiany wysokości dźwięku dla plików lokalnych.
 - Dodatkowe przejścia, w tym krótkie nakładanie dźwięku tam, gdzie można sterować dwoma niezależnymi strumieniami.
 - Strona projektu na Cloudflare Pages z odnośnikiem do instalatora i historią wydań.

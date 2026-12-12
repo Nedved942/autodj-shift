@@ -4,66 +4,78 @@
 
 # AutoDJ Shift
 
-AutoDJ Shift ma automatycznie zmieniać style muzyczne na jednej sali tanecznej. Organizator wybiera dwa źródła, układa plan wieczoru i włącza automat. Piosenki wybrzmiewają do końca, a długie sety wracają w miejscu pauzy.
+AutoDJ Shift automatycznie zmienia dwa style muzyczne na jednej sali. Piosenki wybrzmiewają do końca, a długie sety wracają w miejscu pauzy.
 
-**Stan projektu** · W repozytorium są interaktywny prototyp, dokumentacja i materiały marki. Pierwsze wydanie na Windows jest w przygotowaniu. Kod aplikacji i instalator nie są jeszcze dostępne.
+**0.1.0 · wydanie testowe** dla Windows x64. Obsługuje dwie lokalne kolejki lub jedną kolejkę lokalną i Spotify Desktop w wersji beta. Interfejs i ustawienia są lokalne. Aplikacja nie wymaga konta AutoDJ Shift.
 
-[Plan rozwoju](ROADMAP.md) · [Identyfikacja wizualna](BRAND.md) · [Wskazówki dla osób rozwijających projekt](AGENTS.md)
+[Plan rozwoju](ROADMAP.md) · [Identyfikacja wizualna](BRAND.md) · [Praca z kodem](AGENTS.md)
 
-## Wypróbuj prototyp
+## Pobieranie i instalacja
 
-[Pobierz prototyp HTML](https://github.com/Nedved942/autodj-shift/raw/refs/heads/main/prototypes/AutoDJ-Shift-Live.html) lub otwórz [plik w repozytorium](prototypes/AutoDJ-Shift-Live.html) i wybierz **Download raw file**. Otwórz pobrany plik w przeglądarce. Symulacja działa lokalnie, bez dźwięku i połączeń z odtwarzaczami.
+1. Otwórz [kompilacje Windows](https://github.com/Nedved942/autodj-shift/actions/workflows/windows.yml) i wybierz ostatnie udane zadanie z gałęzi `main`. Do pobierania z GitHub Actions zaloguj się na GitHubie.
+2. W sekcji **Artifacts** pobierz **AutoDJ-Shift-Windows-x64**. Rozpakuj ZIP i uruchom plik kończący się na `-setup.exe`.
+3. Otwórz AutoDJ Shift z menu Start. Program korzysta z WebView2. Jeśli go brakuje, instalator może potrzebować internetu. Instalator testowy jest niepodpisany.
 
-1. Kliknij **Uruchom automat**, aby przejść z konfiguracji do Live.
-2. Przycisk **Oś czasu** pokazuje bieżący blok i do pięciu kolejnych zmian. Kliknij go ponownie, żeby zwinąć podgląd.
-3. Przy domyślnych ustawieniach wybierz **Do zmiany**, a następnie **Do końca utworu**. Zobaczysz, jak opóźniona zmiana wpływa na plan.
+Możesz również pobrać **AutoDJ-Shift-HTML** i otworzyć rozpakowany plik HTML w Edge lub Chrome. W tej wersji działają lokalne pliki audio. Po odświeżeniu trzeba wskazać je ponownie. Nie zamykaj karty podczas imprezy.
 
-## Przykład imprezy
+## Pierwsza impreza
 
-Od 22:00 na zmianę grają bachata z playlisty i zouk brazylijski z długiego setu. Organizator wybiera po 20 minut na styl. W trybie hybrydowym program wylicza godziny na cały wieczór.
+1. Podaj nazwy dwóch stylów. W każdej karcie wybierz pliki. Możesz zaznaczyć wiele utworów naraz. Kolejka odtwarza się w pętli. Kliknij nazwę pliku, żeby zobaczyć listę lub wymienić muzykę.
+2. Wybierz **Dokończ utwór** dla piosenek albo **Set · pauza i wznów** dla długiego nagrania. Jeśli set skończy się przed zmianą stylu, program przejdzie do kolejnego pliku z tej kolejki lub powtórzy jedyny plik.
+3. Wybierz tryb w sekcji **Harmonogram** i kliknij **Uruchom automat**. Ustawienia są zapisywane przy starcie i po zatwierdzeniu zmian. Nie przenoś wybranych plików w trakcie imprezy.
 
-| Planowana godzina | Styl | Co wydarzy się na sali |
-| --- | --- | --- |
-| 22:00 | Bachata | Rozpoczyna się odtwarzanie playlisty. |
-| 22:20 | Zouk | Ostatnia bachata trwa do 22:22. Set rusza po jej zakończeniu. |
-| 22:40 | Bachata | Program pauzuje set po 18 minutach i wraca do playlisty. |
-| 23:00 | Zouk | Po dokończeniu bieżącej piosenki set wznawia się od 18:00 nagrania. |
+| Tryb | Działanie |
+| --- | --- |
+| Bloki czasowe | Start od razu. Każdy styl dostaje pełny zadany czas, np. 10 i 20 minut. Ręczna pauza zatrzymuje odliczanie. |
+| Hybrydowy | Podajesz godzinę startu i długości bloków. Kolejne zmiany trzymają się zegara. |
+| Konkretne godziny | Podajesz kolejno godziny dla naprzemiennych stylów. Plan może przejść przez północ. Po ostatniej zmianie muzyka gra do zatrzymania. |
 
-W tym przykładzie opóźnienie skraca kolejny blok. Godziny następnych zmian pozostają zgodne z planem. W trybie **Bloki czasowe** każdy styl dostaje pełny czas liczony od faktycznego rozpoczęcia.
+W trybach godzinowych pierwsza godzina oznacza jej najbliższe wystąpienie. Jeśli właśnie trwa wskazana minuta, automat ruszy od razu. Przed startem sprawdź komunikat „dzisiaj” albo „jutro”. Pauza nie przesuwa zaplanowanych godzin. Po wyjątkowo długim utworze program pomija bloki, które już minęły.
 
-## Konfiguracja w minutę
+**Przykład** · Plan hybrydowy od 22:00, po 20 minut na styl. Bachata kończy się o 22:22. Set zouka gra do 22:40, czyli przez 18 minut. Przy następnym powrocie wznowi się od 18:00 nagrania.
 
-Tak ma wyglądać pierwsze uruchomienie przy przygotowanych źródłach muzyki.
+## Sterowanie podczas imprezy
 
-1. Nazwij oba style i dla każdego wybierz pliki lokalne, Spotify Desktop albo link do nagrania. Link możesz wkleić bezpośrednio lub wybrać z zapisanych setów.
-2. Wybierz sposób zmiany stylów. Ustaw długości bloków, wpisz konkretne godziny albo podaj godzinę startu i długości bloków w trybie hybrydowym.
-3. Sprawdź podgląd najbliższych zmian i kliknij **Uruchom automat**.
+- **Live** pokazuje bieżący styl, licznik i następny blok. **Oś czasu** rozwija podgląd planu. **Studio** pokazuje oba odtwarzacze w tej samej sesji.
+- **Następny utwór** przechodzi do następnej pozycji. Jeśli minął już czas bloku lokalnego, zakończenie utworu uruchamia zmianę stylu.
+- **Edytuj plan** otwiera formularz nad działającą sesją. Przycisk **Wprowadź zmiany** stosuje poprawki od kolejnego bloku. **Anuluj** odrzuca szkic. Tryb, rodzaj źródła i godziny zegarowe zmienisz po zatrzymaniu automatu.
+- **Wyciszaj sety przy zmianie** włącza sekundowe wyciszenie przed pauzą i powrót głośności dla lokalnego seta.
 
-Po uruchomieniu automatu ekran konfiguracji **Minimal** ustąpi miejsca widokowi **Live**. Zobaczysz w nim aktualny styl, odtwarzany materiał i najbliższą zmianę. Przycisk **Edytuj plan** otworzy ten sam formularz co przed startem. Muzyka będzie grała dalej według aktywnego planu. Wybierz **Wprowadź zmiany**, aby zatwierdzić poprawki, albo **Anuluj**, by je odrzucić.
+## Spotify Desktop · beta
 
-## Zapisane sety
+1. W Windows otwórz Spotify Desktop. Uruchom playlistę na tym samym komputerze i wstrzymaj ją. Na czas próby wyłącz przenikanie utworów i powtarzanie jednego utworu.
+2. W jednej z kart wybierz **Spotify Desktop · beta** i kliknij **Sprawdź Spotify**. Dla drugiego stylu wybierz lokalną muzykę.
+3. Sprawdź pełną rotację przed imprezą. Zakończ sesję przyciskiem **Zatrzymaj** przed zamknięciem okna.
 
-Dla obu stylów planujemy pole **Link do nagrania**. Wklej adres, nadaj mu nazwę i wybierz **Zapisz w setach**. Przy kolejnej imprezie wybierz pozycję z lokalnej listy. Zapis dotyczy nazwy i linku. Możliwość sterowania nagraniem zależy od integracji ze źródłem. W pierwszej kolejności sprawdzimy SoundCloud i Mixcloud.
+Program odczytuje sesję multimedialną Windows. Po upływie bloku wykrywa zmianę tytułu i artysty, wstrzymuje Spotify i próbuje cofnąć nowy utwór do początku. Krótki fragment kolejnego utworu może być słyszalny. Identyczne metadane kolejnych utworów, brak sesji lub opóźnienie raportowania mogą utrudnić zmianę. Jeśli Spotify nie potwierdzi pauzy, program zgłosi problem i nie rozpocznie równoległego odtwarzania.
 
-## Platforma i instalacja
+## Zakres prób
 
-Pierwszym celem jest instalator dla Windows 10 i 11. Interfejs będzie po polsku, a ustawienia pozostaną na komputerze. AutoDJ Shift nie wymaga własnego konta. Dostęp do zewnętrznych źródeł może wymagać zalogowania w wybranym serwisie.
+Testy logiki obejmują opóźnienia, północ, pauzę, edycję i błędy źródeł. Test przeglądarkowy odtwarza wygenerowane pliki WAV i sprawdza wznowienie seta. Test Spotify używa symulowanych odpowiedzi. Pozostają próby z rzeczywistym kontem Spotify, na Windows 10 i 11 oraz dłuższy odsłuch na sali.
 
-Po publikacji pierwszej wersji instalator i instrukcja pojawią się w [wydaniach GitHub](https://github.com/Nedved942/autodj-shift/releases). Wersja przeglądarkowa jest planowana na później.
+[Prototyp projektowy](prototypes/AutoDJ-Shift-Live.html) nadal pozwala przetestować listę zapisanych linków bez dźwięku. W wydaniu 0.1.0 nie ma jeszcze odtwarzania z SoundCloud ani Mixcloud, regulacji BPM czy automatycznego aktualizatora.
 
 ## Praca lokalna
 
-Do pobrania obecnej dokumentacji i materiałów wystarczy Git.
+Do interfejsu użyj Node.js 24 i npm. Do wersji Windows potrzebne są również [narzędzia Tauri dla Windows](https://v2.tauri.app/start/prerequisites/), w tym Rust z MSVC, narzędzia C++ i WebView2.
 
 ```sh
 git clone https://github.com/Nedved942/autodj-shift.git
 cd autodj-shift
+npm ci
+npm test
+npm run dev
 ```
 
-Aby pobrać kolejne zmiany, w katalogu projektu na gałęzi `main` wykonaj `git pull --ff-only`. Instrukcja uruchomienia aplikacji pojawi się wraz z pierwszym działającym kodem.
+Zatrzymaj serwer przed uruchomieniem trybu desktopowego, który sam uruchamia Vite.
 
-Testy logiki prototypu można uruchomić z katalogu projektu poleceniem `node prototypes/live.test.cjs`. Używają wbudowanych modułów Node.js i symulują interfejs bez przeglądarki.
+| Polecenie | Wynik |
+| --- | --- |
+| `npm run tauri dev` | Okno aplikacji w trybie deweloperskim |
+| `npm run tauri build -- --bundles nsis` | Instalator w `src-tauri/target/release/bundle/nsis/` |
+| `npm run build` | Sprawdzenie typów i pliki interfejsu w `dist/` |
+| `npm run portable` | Samodzielna wersja przeglądarkowa w `portable/index.html` |
+| `npm run test:audio` | Test WAV w Edge lub w Chromium wskazanym przez zmienną `CHROMIUM_PATH` |
+| `node prototypes/live.test.cjs` | Test makiety projektowej |
 
-## Licencja
-
-Wybór licencji pozostaje otwarty.
+Do aktualizacji czystej kopii na gałęzi `main` użyj `git pull --ff-only` oraz `npm ci`. Instalatory testowe tworzy [GitHub Actions](.github/workflows/windows.yml). Decyzja o licencji projektu pozostaje otwarta.
