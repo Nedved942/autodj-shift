@@ -1,0 +1,20 @@
+# React, TypeScript i Tauri
+node_modules/
+dist/
+*.tsbuildinfo
+/src-tauri/target/
+/src-tauri/gen/schemas/
+
+# Ustawienia lokalne i klucze podpisu
+.env
+.env.*
+!.env.example
+*.key
+*.pfx
+*.p12
+*.log
+
+# Pliki systemowe
+.DS_Store
+Thumbs.db
+Desktop.ini
