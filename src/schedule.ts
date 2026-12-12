@@ -1,9 +1,11 @@
+import {embed,type SavedSet} from './links.ts'
 export type Track = { name: string; path: string }
-export type Style = { spotify?: boolean; name: string; minutes: number; set: boolean; tracks: Track[] }
+export type Style = { spotify?: boolean; link?:SavedSet; name: string; minutes: number; set: boolean; tracks: Track[] }
 export type Plan = {
   styles: [Style, Style]
   mode: 'blocks' | 'fixed' | 'hybrid'
   times: string[]
+  firstChange?:string
   fade: boolean
 }
 export type Block = { index: number; side: number; planned: number; from: number; end: number }
@@ -32,12 +34,14 @@ export function validate(plan: Plan, requireFiles = true) {
   if(plan.styles.every(s=>s.spotify)) return 'Wybierz Spotify dla jednego stylu. Drugiemu przypisz lokalne pliki.'
   for (const [i, style] of plan.styles.entries()) {
     if (!style.name.trim()) return 'Nadaj nazwę stylowi '+(i+1)+'.'
-    if (requireFiles && !style.spotify && !style.tracks.length) return 'Wybierz muzykę dla stylu „'+style.name+'”.'
+    if(requireFiles && style.link && (!embed(style.link.url)||!style.set||style.spotify))
+      return 'Wybierz bezpośredni link do pojedynczego seta z SoundCloud lub Mixcloud.'
+    if (requireFiles && !style.spotify && !style.link && !style.tracks.length) return 'Wybierz muzykę dla stylu „'+style.name+'”.'
     if (plan.mode !== 'fixed' && (!Number.isInteger(style.minutes) || style.minutes < 1 || style.minutes > 180))
       return 'Długość bloku musi wynosić od 1 do 180 minut.'
   }
   if (plan.mode !== 'blocks') {
-    const times = plan.mode === 'fixed' ? plan.times : plan.times.slice(0,1)
+    const times = plan.mode === 'fixed' ? plan.times : [plan.firstChange??plan.times[0]]
     if (times.some(t=>!/^([01]\d|2[0-3]):[0-5]\d$/.test(t))) return 'Uzupełnij godziny w formacie 24-godzinnym.'
     const offsets = times.map(t=>t < times[0] ? '1'+t : '0'+t)
     if (offsets.some((t,k)=>k>0 && t<=offsets[k-1])) return 'Podaj kolejne godziny w obrębie jednej doby.'
@@ -46,6 +50,9 @@ export function validate(plan: Plan, requireFiles = true) {
 }
 
 export function first(plan: Plan, now: number): Block {
+  if(plan.mode==='hybrid' && plan.firstChange!==undefined) {
+    return {...block(plan,0,now,now),end:nextClock(plan.firstChange,now)}
+  }
   let start = plan.mode === 'blocks' ? now : localTime(plan.times[0],now)
   if (start + minute <= now) start = nextDay(start)
   return block(plan,0,start,Math.max(start,now))
@@ -82,4 +89,22 @@ export function preview(plan: Plan, current: Block, count=6) {
     result.push(b)
   }
   return result
+}
+
+// A time in the current minute means "as soon as this song finishes".
+export function nextClock(hhmm:string, now:number) {
+  const end=localTime(hhmm,now)
+  return end+minute<=now ? nextDay(end) : Math.max(now,end)
+}
+
+// Only the upcoming boundary can be moved. Keep later manual times on
+// their original dates, even if the change crosses midnight.
+export function revisedEnd(plan:Plan,b:Block,now:number,manual?:string) {
+  if(manual!==undefined){
+    if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(manual))return NaN
+    const end=nextClock(manual,now)
+    if(plan.mode==='fixed' && end>=following(plan,b,b.end).end)return NaN
+    return end
+  }
+  return plan.mode==='fixed'?b.end:(plan.mode==='blocks'?b.from:b.planned)+plan.styles[b.side].minutes*minute
 }

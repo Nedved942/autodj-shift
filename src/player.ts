@@ -1,7 +1,7 @@
 import {SpotifyDeck, type Bridge} from './spotify.ts'
 import { first, following, type Block, type Plan } from './schedule.ts'
 
-type Media = Pick<HTMLAudioElement,'currentTime'|'volume'|'duration'|'play'|'pause'|'onended'|'onerror'|'load'|'removeAttribute'>
+export type Media = {park?:()=>Promise<void>} & Pick<HTMLAudioElement,'currentTime'|'volume'|'duration'|'play'|'pause'|'onended'|'onerror'|'load'|'removeAttribute'>
 type Deck = { index:number; media: Media | null }
 const empty = ():Deck => ({ index:0, media:null })
 const destroy = (d: Deck) => {
@@ -10,7 +10,7 @@ const destroy = (d: Deck) => {
   if (!a) return
   a.onended=null
   a.onerror=null
-  a.pause()
+  if(!a.park)a.pause()
   a.removeAttribute('src')
   a.load()
 }
@@ -20,9 +20,11 @@ export class Player {
   queued: Plan | null = null
   block: Block
   decks = [empty(),empty()]
-  state: 'scheduled'|'playing'|'paused'|'error'|'stopped'='scheduled'
+  state: 'scheduled'|'playing'|'paused'|'error'|'switching'|'stopped'='scheduled'
   error=''
+  loading=false
   spotify?: SpotifyDeck
+  private online?: (link:NonNullable<Plan['styles'][number]['link']>)=>Media
   private serial=0
   private heldAt=0
   private fadeStart=0
@@ -30,7 +32,8 @@ export class Player {
   private clock: ()=>number
   private notify: ()=>void
 
-  constructor(plan: Plan,create: (path:string)=>Media,notify:()=>void,clock:()=>number=Date.now,bridge?:Bridge) {
+  constructor(plan: Plan,create: (path:string)=>Media,notify:()=>void,clock:()=>number=Date.now,bridge?:Bridge,online?:Player['online']) {
+    this.online=online
     this.plan=plan
     this.clock=clock
     this.create=create
@@ -51,6 +54,14 @@ export class Player {
   get now(){return this.state==='paused'||this.state==='error' ? this.heldAt : this.clock()}
   get waiting(){return this.now>=this.block.end && !this.style.set}
 
+  apply(plan:Plan,end:number){
+    if(!Number.isFinite(end)||this.state==='switching'||this.state==='stopped')return
+    this.queued=plan
+    this.block={...this.block,end}
+    this.tick()
+    this.notify()
+  }
+
   tick(){
     const now=this.clock()
     if(this.state==='scheduled' && now>=this.block.from){
@@ -68,9 +79,11 @@ export class Player {
 
   private play(){
     const d=this.deck, file=this.style.tracks[d.index]
+    const link=this.style.link
     const token=++this.serial
     this.state='playing'
     this.error=''
+    this.loading=!!link
     this.fadeStart=this.clock()
     if(this.style.spotify&&this.spotify){this.spotify.play();this.notify();return}
     const fail=()=>{
@@ -78,17 +91,20 @@ export class Player {
       this.serial++
       this.heldAt=this.clock()
       this.state='error'
-      this.error='Nie udało się odtworzyć „'+file.name+'”. Sprawdź dostęp do pliku lub wybierz następny.'
+      this.loading=false
+      this.error=link?'Set nie odpowiada. Sprawdź połączenie i dostępność nagrania, potem kliknij Ponów.': 'Nie udało się odtworzyć „'+file.name+'”. Sprawdź dostęp do pliku lub wybierz następny.'
       destroy(d)
       this.notify()
     }
     try {
-      const media=d.media??this.create(file.path)
+      const media=d.media??(link?this.online!(link):this.create(file.path))
       d.media=media
       media.volume=this.style.set && this.plan.fade ? 0 : 1
       media.onended=()=>{if(token===this.serial)this.next()}
       media.onerror=fail
-      media.play().catch(fail)
+      media.play().then(()=>{
+        if(token===this.serial&&link){this.loading=false;this.notify()}
+      },fail)
     } catch {fail()}
     this.notify()
   }
@@ -100,19 +116,48 @@ export class Player {
     const d=this.deck
     this.serial++
     destroy(d)
-    d.index=(d.index+1)%this.style.tracks.length
+    d.index=this.style.link?0:(d.index+1)%this.style.tracks.length
     if(this.clock()>=this.block.end) this.rotate()
     else this.play()
   }
 
+  skipUnavailableSet(){
+    if(!this.style.link||this.state!=='error'||!Number.isFinite(this.block.end))return
+    this.releaseClock()
+    this.block={...this.block,end:this.clock()}
+    this.rotate()
+  }
+
   private rotate(){
-    this.serial++
-    this.deck.media?.pause()
+    this.loading=false
+    const token=++this.serial
+    const media=this.deck.media
+    if(media?.park){
+      this.state='switching'
+      media.onerror=null
+      this.notify()
+      void media.park().then(()=>{
+        if(token===this.serial)this.advance()
+      },()=>{
+        if(token!==this.serial)return
+        destroy(this.deck)
+        this.heldAt=this.clock()
+        this.state='error'
+        this.error='Brak potwierdzenia pauzy. Zamknięto odtwarzacz internetowy. Kliknij Ponów, aby przejść do następnego stylu.'
+        this.notify()
+      })
+      return
+    }
+    media?.pause()
+    this.advance()
+  }
+
+  private advance(){
     if(this.queued){
       const nextPlan=this.queued
       for(const [i,style] of this.plan.styles.entries()){
         const next=nextPlan.styles[i]
-        if(style.set!==next.set || style.tracks.length!==next.tracks.length ||
+        if(style.link?.url!==next.link?.url || style.set!==next.set || style.tracks.length!==next.tracks.length ||
            style.tracks.some((track,k)=>track.path!==next.tracks[k].path)){
           destroy(this.decks[i])
           this.decks[i]=empty()
@@ -129,9 +174,25 @@ export class Player {
     if(this.state!=='playing')return
     this.serial++
     this.heldAt=this.clock()
+    this.loading=false
     this.state='paused'
     if(this.style.spotify)void this.spotify?.pause()
-    this.deck.media?.pause()
+    if(this.deck.media?.park){
+      const token=this.serial,d=this.deck
+      this.deck.media.onerror=null
+      this.state='switching'
+      void this.deck.media.park().then(()=>{
+        if(token!==this.serial)return
+        this.state='paused'
+        this.notify()
+      },()=>{
+        if(token!==this.serial)return
+        destroy(d)
+        this.state='error'
+        this.error='Brak potwierdzenia pauzy. Zamknięto set. Ponowienie rozpocznie go od początku.'
+        this.notify()
+      })
+    }else this.deck.media?.pause()
     this.notify()
   }
 

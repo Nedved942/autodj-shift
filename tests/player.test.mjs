@@ -107,3 +107,88 @@ test('failed Spotify pause never starts local audio',async()=>{
   assert.equal(local,false)
   cfg.styles[1].spotify=true;assert.match(validate(cfg),/jednego stylu/)
 })
+
+import {revisedEnd,nextClock} from '../src/schedule.ts'
+import {embed,provider,validURL} from '../src/links.ts'
+
+test('immediate hybrid start, first change across midnight, then anchor to the new grid',()=>{
+  const cfg=plan('hybrid',10,20)
+  cfg.firstChange='00:05'
+  const now=new Date(2026,1,1,23,56,30).getTime()
+  const b=first(cfg,now)
+  assert.equal(b.from,now)
+  assert.equal(b.end-now,8.5*minute)
+  const late=following(cfg,b,b.end+2*minute)
+  assert.equal(late.end-late.from,18*minute)
+  assert.equal(following(cfg,late,late.end).end,late.end+10*minute)
+  cfg.firstChange=''
+  assert(validate(cfg))
+  assert.equal(nextClock('22:00',start+35000),start+35000)
+})
+
+test('shortening active block takes effect on the current song, without a second song',()=>{
+  const cfg=plan('blocks',20,10)
+  const {p,at,created}=scenario(cfg)
+  at(11)
+  const next=plan('blocks',10,15)
+  p.apply(next,revisedEnd(next,p.block,p.now))
+  assert(p.waiting)
+  assert.equal(created.length,1)
+  assert(p.deck.media.playing)
+  const finish=p.deck.media.onended
+  at(12);finish();finish()
+  assert.equal(p.block.side,1)
+  assert.equal(p.block.end,start+27*minute)
+  assert.equal(created.length,2)
+})
+
+test('edits update the upcoming change and preserve the playing set',()=>{
+  const {p,at}=scenario()
+  at(20);p.deck.media.onended()
+  const same=p.deck.media
+  same.currentTime=83
+  at(24);p.apply(p.plan,revisedEnd(p.plan,p.block,p.now,'22:25'))
+  assert.equal(p.deck.media,same)
+  at(25);assert(!same.playing)
+  assert.equal(p.block.end,start+45*minute)
+  at(45);p.deck.media.onended()
+  assert.equal(p.deck.media,same)
+  assert.equal(same.currentTime,83)
+})
+
+test('fixed times reject crossing the subsequent slot and keep its original wall time',()=>{
+  const cfg=plan('fixed')
+  const b=first(cfg,start)
+  assert(Number.isNaN(revisedEnd(cfg,b,start,'22:40')))
+  assert(Number.isNaN(revisedEnd(cfg,b,start,'22:45')))
+  const end=revisedEnd(cfg,b,start,'22:31')
+  assert.equal(following(cfg,{...b,end},end).end,start+40*minute)
+})
+
+test('saved links preserve parameters and never embed arbitrary sites',()=>{
+  const link='https://soundcloud.com/dj/mix?secret_token=example&t=80'
+  assert.equal(new URL(embed(link)).searchParams.get('url'),link)
+  assert.equal(provider('https://www.mixcloud.com/user/set/'),'Mixcloud')
+  assert.equal(new URL(embed('https://www.mixcloud.com/user/set/')).searchParams.get('feed'),'/user/set/')
+  assert.equal(embed('https://soundcloud.com.example.org/user/set'),'')
+  assert.equal(embed('https://fakesoundcloud.com/user/set'),'')
+  assert.equal(validURL('https://example.org/set?a=1'),true)
+  assert.equal(validURL('javascript:alert(1)'),false)
+  assert.equal(validURL('file:///D:/music.mp3'),false)
+})
+
+test('online rotation waits for confirmation and ignores late responses after stop',async()=>{
+  for(const stop of [false,true]){
+    let ack,local=0,t=start
+    const cfg=plan('blocks',1,1)
+    cfg.styles[0]={name:'A',link:{name:'A',url:'https://mixcloud.com/user/set/'},minutes:1,set:true,tracks:[]}
+    const audio=()=>({currentTime:42,play:()=>Promise.resolve(),load(){},removeAttribute(){},pause(){}})
+    const p=new Player(cfg,()=>{local++;return audio()},()=>{},()=>t,undefined,()=>({...audio(),park:()=>new Promise(resolve=>{ack=resolve})}))
+    p.tick();t+=minute;p.tick();p.tick()
+    assert.equal(p.state,'switching');assert.equal(local,0)
+    if(stop)await p.stop()
+    ack();await Promise.resolve()
+    assert.equal(local,stop?0:1)
+    assert.equal(p.state,stop?'stopped':'playing')
+  }
+})

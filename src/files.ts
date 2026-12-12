@@ -2,6 +2,7 @@ import {convertFileSrc,isTauri,invoke} from '@tauri-apps/api/core'
 import {open} from '@tauri-apps/plugin-dialog'
 import type {Plan,Track} from './schedule.ts'
 
+import {validURL} from './links.ts'
 import {serialized,type Snapshot} from './spotify.ts'
 export const spotify=serialized(action=>invoke<Snapshot>('spotify',{action}))
 export const desktop=isTauri()
@@ -21,7 +22,9 @@ export function readPlan():Plan {
     if(!p||!['blocks','hybrid','fixed'].includes(p.mode)||p.styles.length!==2||
        !Array.isArray(p.times)||p.times.length<2||p.times.length>48||
        !p.times.every((s:unknown)=>typeof s==='string'))throw Error()
+    if(typeof p.firstChange!=='string')delete p.firstChange
     for(const style of p.styles){
+      if(style.link && (typeof style.link.name!=='string'||typeof style.link.url!=='string'||!validURL(style.link.url)))delete style.link
       if(typeof style.name!=='string'||!Number.isInteger(style.minutes)||!Array.isArray(style.tracks))throw Error()
       style.spotify=desktop&&style.spotify===true
       if(style.spotify)style.set=false
