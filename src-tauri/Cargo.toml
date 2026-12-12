@@ -13,7 +13,10 @@ tauri-build = { version = "2", features = [] }
 tauri = { version = "2", features = ["protocol-asset"] }
 tauri-plugin-fs = "2"
 tauri-plugin-dialog = "2"
-tauri-plugin-persisted-scope = "2"
+tauri-plugin-persisted-scope = { version = "2", features = ["protocol-asset"] }
 
 [profile.release]
 strip = true
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = ["Media_Control", "Foundation", "Foundation_Collections"] }

@@ -66,3 +66,44 @@ test('playback failure can be retried or skipped, stale events are ignored',()=>
   at(4);p.next();assert.equal(p.deck.media.path,'0Y')
   p.pause();stale();assert.equal(p.state,'paused')
 })
+
+test('Spotify parks after a title change, then resumes after the local set',async()=>{
+  let t=start,title='Bachata A'
+  const cfg=plan('blocks',10,20)
+  cfg.styles[0].spotify=true
+  cfg.styles[0].tracks=[]
+  const calls=[]
+  let started=false
+  const p=new Player(cfg,()=>({
+    play(){started=true;return Promise.resolve()},pause(){},removeAttribute(){},load(){}
+  }),()=>{},()=>t,async action=>{
+    calls.push(action)
+    return ['playing',title,30,200]
+  })
+  const settle=()=>new Promise(resolve=>setImmediate(resolve))
+  p.tick();await settle()
+  t+=minute;title='Bachata B';p.tick();await settle()
+  assert.equal(p.spotify.title,title)
+  t+=9*minute;p.tick();await settle()
+  assert(p.waiting);assert(!started)
+  t+=minute;title='Bachata C';p.tick();await settle()
+  assert(started);assert.equal(calls.at(-1),'park')
+  t+=20*minute;p.tick();await settle()
+  assert.equal(calls.at(-1),'play')
+  await p.stop();assert.equal(calls.at(-1),'pause')
+})
+
+test('failed Spotify pause never starts local audio',async()=>{
+  const cfg=plan()
+  cfg.styles[0].spotify=true
+  let t=start,local=false
+  const p=new Player(cfg,()=>{local=true;throw Error()},()=>{},()=>t,async action=>{
+    if(action==='park')throw Error('Pause failed')
+    return ['playing',t===start?'A':'B',10,100]
+  })
+  p.tick();await new Promise(r=>setImmediate(r))
+  t+=22*minute;p.tick();await new Promise(r=>setImmediate(r))
+  assert.equal(p.state,'error')
+  assert.equal(local,false)
+  cfg.styles[1].spotify=true;assert.match(validate(cfg),/jednego stylu/)
+})

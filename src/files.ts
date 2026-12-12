@@ -1,7 +1,9 @@
-import {convertFileSrc,isTauri} from '@tauri-apps/api/core'
+import {convertFileSrc,isTauri,invoke} from '@tauri-apps/api/core'
 import {open} from '@tauri-apps/plugin-dialog'
 import type {Plan,Track} from './schedule.ts'
 
+import {serialized,type Snapshot} from './spotify.ts'
+export const spotify=serialized(action=>invoke<Snapshot>('spotify',{action}))
 export const desktop=isTauri()
 export const extensions=['mp3','wav','ogg','m4a','aac','flac','opus','webm']
 const storageKey='autodj-shift.plan.v1'
@@ -21,6 +23,8 @@ export function readPlan():Plan {
        !p.times.every((s:unknown)=>typeof s==='string'))throw Error()
     for(const style of p.styles){
       if(typeof style.name!=='string'||!Number.isInteger(style.minutes)||!Array.isArray(style.tracks))throw Error()
+      style.spotify=desktop&&style.spotify===true
+      if(style.spotify)style.set=false
       style.tracks=desktop?style.tracks.filter((t:Track)=>typeof t.name==='string'&&typeof t.path==='string'&&/^[a-z]:[\\/]/i.test(t.path)):[]
     }
     return p

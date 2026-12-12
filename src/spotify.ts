@@ -1,0 +1,73 @@
+export type Command='read'|'play'|'pause'|'park'|'next'
+export type Snapshot=[string,string,number,number]
+export type Bridge=(action:Command)=>Promise<Snapshot>
+
+export function serialized(bridge:Bridge):Bridge {
+  let queue=Promise.resolve()
+  return action=>{
+    const op=queue.then(()=>bridge(action))
+    queue=op.then(()=>{},()=>{})
+    return op
+  }
+}
+
+// Spotify advances its own queue. Observe title changes and pause the new
+// song only when the previous one finished at or after the block boundary.
+export class SpotifyDeck {
+  title=''
+  duration=0
+  currentTime=0
+  private bridge:Bridge
+  private generation=0
+  private busy=false
+  private lastRead=-Infinity
+  private grace=0
+  private now:()=>number
+  private end:()=>void
+  private fail:(message:string)=>void
+  private due:()=>boolean
+  private active=false
+  constructor(bridge:Bridge,now:()=>number,due:()=>boolean,end:()=>void,fail:(message:string)=>void) {
+    this.bridge=bridge;this.now=now;this.due=due;this.end=end;this.fail=fail
+  }
+  play(){this.active=true;this.grace=this.now()+5000;this.issue('play')}
+  pause(){
+    this.active=false
+    const id=++this.generation
+    this.busy=false
+    return this.bridge('pause').catch(()=>{if(id===this.generation)this.fail('Sprawdź, czy Spotify jest wstrzymane.')})
+  }
+  next(){if(this.active&&!this.busy)this.issue('next')}
+  poll(){if(this.active&&!this.busy&&this.now()-this.lastRead>=(this.due()?220:650))this.issue('read')}
+  private async issue(action:'play'|'next'|'read'){
+    const id=++this.generation
+    this.busy=true
+    this.lastRead=this.now()
+    try{
+      const data=await this.bridge(action)
+      if(id!==this.generation)return
+      const [status,title,position,duration]=data
+      const changed=this.title&&title&&this.title!==title
+      const ended=status==='stopped'||(status==='paused'&&this.duration>0&&this.currentTime>=this.duration-1)
+      if(action!=='play'&&this.due()&&(changed||ended)){
+        this.active=false
+        await this.bridge(changed?'park':'pause')
+        if(id===this.generation){this.title=title;this.currentTime=0;this.end()}
+        return
+      }
+      if(status==='playing'&&title){
+        this.title=title
+        this.currentTime=position
+        this.duration=duration
+        this.grace=this.now()+2500
+      } else if(this.now()>this.grace){
+        throw Error('Spotify nie odtwarza muzyki. Wybierz playlistę i spróbuj ponownie.')
+      }
+    }catch(error){
+      if(id!==this.generation)return
+      this.active=false
+      this.fail(String(error instanceof Error?error.message:error))
+      void this.bridge('pause').catch(()=>{})
+    }finally{if(id===this.generation)this.busy=false}
+  }
+}

@@ -5,7 +5,7 @@ import {AudioLines,CalendarClock,Check,ChevronRight,Clock3,FolderOpen,Info,ListM
 import logo from '../assets/brand/Logo/AutoDJ-Shift-skrot.svg'
 import {Player} from './player.ts'
 import {clock,duration,first,minute,preview,validate,type Block,type Plan,type Style,type Track} from './schedule.ts'
-import {createMedia,desktop,extensions,nativeFiles,readPlan,savePlan,webFiles} from './files.ts'
+import {spotify,createMedia,desktop,extensions,nativeFiles,readPlan,savePlan,webFiles} from './files.ts'
 import './style.css'
 
 const modes={blocks:'Bloki czasowe',fixed:'Konkretne godziny',hybrid:'Hybrydowy'}
@@ -45,7 +45,7 @@ function Timeline({rows,plan,player}:{rows:Block[];plan:Plan;player?:Player}){
   })}</ol>
 }
 
-function StyleCard({style,index,change}:{style:Style;index:number;change:(s:Style)=>void}){
+function StyleCard({style,index,change,editing}:{editing:boolean;style:Style;index:number;change:(s:Style)=>void}){
   const [dialog,setDialog]=useState(false)
   const [message,setMessage]=useState('')
   const file=useRef<HTMLInputElement>(null)
@@ -64,12 +64,21 @@ function StyleCard({style,index,change}:{style:Style;index:number;change:(s:Styl
       onChange={e=>change({...style,name:e.target.value})} onFocus={e=>e.target.select()}/><PenLine size={15}/></label>
     <input hidden ref={file} type="file" multiple accept={extensions.map(ext=>'.'+ext).join(',')}
       onChange={e=>{if(e.target.files)commit(webFiles(e.target.files));e.target.value=''}}/>
+    {desktop&&<div className="switch types">
+      <button disabled={editing} aria-pressed={!style.spotify} onClick={()=>change({...style,spotify:false})}>Pliki lokalne</button>
+      <button disabled={editing} aria-pressed={!!style.spotify} onClick={()=>{setMessage('');change({...style,spotify:true,set:false})}}>Spotify Desktop · beta</button>
+    </div>}
+    {style.spotify?<button className="source" onClick={async()=>{
+      try{const [state,title]=await spotify('read')
+        setMessage(state==='playing'?'Wstrzymaj Spotify przed uruchomieniem automatu.':'Wykryto Spotify · '+(title||'brak tytułu'))
+      }catch(e){setMessage(String(e))}
+    }}><AudioLines className="color"/><span><b>Sprawdź Spotify</b><small>Włącz playlistę na tym komputerze i wstrzymaj ją.</small></span><ChevronRight/></button>:
     <button className="source" onClick={()=>tracks.length?setDialog(true):pick()}>
       <FolderOpen className="color" size={26}/><span><b>{tracks.length?tracks[0].name:'Wybierz muzykę'}</b>
-      <small>{tracks.length?'Pliki lokalne · '+tracks.length+' w kolejce':'Pliki z komputera · jeden lub kilka'}</small></span><ChevronRight size={17}/></button>
+      <small>{tracks.length?'Pliki lokalne · '+tracks.length+' w kolejce':'Pliki z komputera · jeden lub kilka'}</small></span><ChevronRight size={17}/></button>}
     {message&&<p role="alert">{message}</p>}
     <div className="row controls">
-      <select aria-label={'Rodzaj muzyki '+(index+1)} value={style.set?'set':'song'} onChange={e=>change({...style,set:e.target.value==='set'})}>
+      <select disabled={!!style.spotify} aria-label={'Rodzaj muzyki '+(index+1)} value={style.set?'set':'song'} onChange={e=>change({...style,set:e.target.value==='set'})}>
         <option value="song">Dokończ utwór</option><option value="set">Set · pauza i wznów</option>
       </select>
       <div className="length">
@@ -78,7 +87,7 @@ function StyleCard({style,index,change}:{style:Style;index:number;change:(s:Styl
         <span>min</span><button aria-label="Wydłuż o 5 min" onClick={()=>change({...style,minutes:Math.min(180,style.minutes+5)})}><Plus/></button>
       </div>
     </div>
-    {dialog&&<Modal label="Kolejka" close={()=>setDialog(false)}>
+    {dialog&&!style.spotify&&<Modal label="Kolejka" close={()=>setDialog(false)}>
       <div className="row"><h2>Kolejka · {style.name}</h2><button aria-label="Zamknij" onClick={()=>setDialog(false)}><X/></button></div>
       <p>Pliki są odtwarzane w pętli w kolejności z listy.</p>
       <ol className="files">{tracks.map((t,i)=><li key={t.path+i}><div className="row"><span>{i+1}. {t.name}</span>
@@ -113,7 +122,7 @@ function Setup({initial,player,close,accept}:SetupProps){
       <p>{player?'Zmiany wejdą od następnego bloku. Tryb i godziny startu ustawisz po zatrzymaniu.':'Wybierz muzykę i ustal, jak często zmieniać styl.'}</p></div>
       <label className="fade"><input type="checkbox" checked={form.fade} onChange={e=>change({fade:e.target.checked})}/>Wyciszaj sety przy zmianie</label>
     </div>
-    <div className="cards">{form.styles.map((style,i)=><StyleCard key={i} style={style} index={i} change={item=>{
+    <div className="cards">{form.styles.map((style,i)=><StyleCard key={i} editing={!!player} style={style} index={i} change={item=>{
       const styles:Plan['styles']=[...form.styles];styles[i]=item;change({styles})
     }}/>)}</div>
     <section className="panel stack">
@@ -139,12 +148,12 @@ function Setup({initial,player,close,accept}:SetupProps){
 }
 
 function Deck({p,i}:{p:Player;i:number}){
-  const style=p.plan.styles[i],deck=p.decks[i],media=deck.media
+  const style=p.plan.styles[i],deck=p.decks[i],media=style.spotify?p.spotify:deck.media
   const current=media?.currentTime||0,total=media?.duration||0
   return <section className="card deck" data-i={i}>
     <div className="flex"><div className="disc"/><div className="grow">
       <div className="tag">{p.block.side===i?'Aktywny styl':'W kolejce'}</div><h2>{style.name}</h2>
-      <p className="clip">{style.tracks[deck.index].name}</p></div></div>
+      <p className="clip">{style.spotify?p.spotify?.title||'Spotify Desktop':style.tracks[deck.index].name}</p></div></div>
     <progress max={total||1} value={current}/><div className="row"><time>{duration(current)}</time><time>{total?duration(total):'—'}</time></div>
   </section>
 }
@@ -152,7 +161,7 @@ function Deck({p,i}:{p:Player;i:number}){
 function Live({p,stop}:{p:Player;stop:()=>void}){
   const [studio,view]=useState(false),[expanded,expand]=useState(false)
   const [editing,edit]=useState(false),[confirm,ask]=useState(false)
-  const b=p.block,i=b.side,style=p.style,audio=p.deck.media
+  const b=p.block,i=b.side,style=p.style,audio=style.spotify?p.spotify:p.deck.media
   const nextPlan=p.queued??p.plan
   const rows=preview(nextPlan,b)
   const scheduled=p.state==='scheduled', paused=p.state==='paused',failed=p.state==='error'
@@ -173,8 +182,8 @@ function Live({p,stop}:{p:Player;stop:()=>void}){
         <section className="hero" data-i={i}><Ribbon/><div className="grow">
           <div className="tag"><AudioLines/>{scheduled?'Pierwszy styl':failed?'Problem z plikiem':paused?'Pauza':'Teraz gra'}</div>
           <h1 className="clip" title={style.name} style={{fontSize:style.name.length>9?'clamp(34px,4.6vw,65px)':undefined}}>{style.name}</h1>
-          <div className="flex track"><ListMusic/><div className="grow"><b className="clip">{style.tracks[p.deck.index].name}</b>
-          <small>{style.set?'Set':'Utwór'} {p.deck.index+1} z {style.tracks.length} · {duration(audio?.currentTime||0)} / {duration(audio?.duration??NaN)}</small></div></div>
+          <div className="flex track"><ListMusic/><div className="grow"><b className="clip">{style.spotify?p.spotify?.title||'Spotify Desktop':style.tracks[p.deck.index].name}</b>
+          <small>{style.spotify?'Spotify Desktop':(style.set?'Set ':'Utwór ')+(p.deck.index+1)+' z '+style.tracks.length} · {duration(audio?.currentTime||0)} / {duration(audio?.duration??NaN)}</small></div></div>
         </div><div className="dial"><svg viewBox="0 0 220 220"><circle r="102" cx="110" cy="110" stroke="#282938"/><circle r="102" cx="110" cy="110" stroke="var(--accent)" strokeLinecap="round" pathLength={100} strokeDasharray={percent+' 100'}/></svg>{counter}</div></section>
         <section className="row upcoming" data-i={1-i}><div className="flex grow"><time>{clock(b.end)}</time><div className="grow"><div className="tag">Następnie</div><h2 className="clip">{rows.length>1?nextStyle.name:'Koniec planu · gramy dalej'}</h2></div></div><div className="hint"><Info/>{rows.length>1?info:'Do zatrzymania automatu'}</div></section>
         {expanded&&<section className="panel stack timeline"><div className="row"><h3>Oś czasu</h3><small>{b.from-b.planned>=1000?'Plan '+clock(b.planned)+' · start '+clock(b.from):'Planowane godziny'}</small></div>
@@ -183,7 +192,7 @@ function Live({p,stop}:{p:Player;stop:()=>void}){
       {failed&&<p role="alert">{p.error}</p>}
       <div className="flex transport">
         {!scheduled&&<><button className="primary" onClick={()=>failed||paused?p.resume():p.pause()}>{paused||failed?<Play/>:<Pause/>}{failed?'Ponów':paused?'Wznów':'Pauza'}</button>
-        {(!style.set||failed||style.tracks.length>1)&&<button disabled={paused} onClick={()=>p.next()}><SkipForward/>Następny utwór</button>}</>}
+        {(!(style.spotify&&failed)&&(!style.set||failed||style.tracks.length>1))&&<button disabled={paused} onClick={()=>p.next()}><SkipForward/>Następny utwór</button>}</>}
         {!studio&&<button aria-expanded={expanded} onClick={()=>expand(!expanded)}><CalendarClock/>Oś czasu</button>}
         {!scheduled&&isFinite(b.end)&&<button onClick={()=>edit(true)}><PenLine/>Edytuj plan</button>}
         <button className="danger" onClick={()=>ask(true)}><Square fill="currentColor"/>{scheduled?'Anuluj start':'Zatrzymaj'}</button>
@@ -202,7 +211,7 @@ function Live({p,stop}:{p:Player;stop:()=>void}){
 
 function Header({children,status}:{children?:ReactNode;status:string}){
   return <header><img src={logo} alt="AutoDJ Shift"/><span className="status"><i className="dot"/>{status}</span>
-    <div className="flex">{children??<small>v0.1.0 · Pliki lokalne</small>}</div></header>
+    <div className="flex">{children??<small>v0.1.0 · {desktop?'Windows':'Pliki lokalne'}</small>}</div></header>
 }
 function App(){
   const [plan,setPlan]=useState(readPlan)
@@ -214,14 +223,21 @@ function App(){
     const id=setInterval(()=>{player.tick();redraw(v=>v+1)},150)
     return ()=>clearInterval(id)
   },[player])
-  function start(next:Plan){
+  async function start(next:Plan){
+    if(next.styles.some(s=>s.spotify)){
+      try{
+        const [status]=await spotify('read')
+        if(status!=='paused'){warn('Uruchom utwór w Spotify Desktop na tym komputerze i wstrzymaj go przed startem.');return}
+      }catch(e){warn(String(e));return}
+    }
+    warn('')
     if(!savePlan(next))warn('Nie udało się zapisać ustawień na tym urządzeniu.')
-    const p=new Player(next,createMedia,()=>redraw(v=>v+1))
+    const p=new Player(next,createMedia,()=>redraw(v=>v+1),Date.now,spotify)
     setPlayer(p)
     p.tick()
   }
   return <main>
-    {player?<Live p={player} stop={()=>{player.stop();setPlan(player.queued??player.plan);setPlayer(null)}}/>:
+    {player?<Live p={player} stop={async()=>{await player.stop();setPlan(player.queued??player.plan);setPlayer(null)}}/>:
       <><Header status="Przed startem"/><Setup initial={plan} accept={start}/>
       {!desktop&&<p className="foot">Wersja przeglądarkowa · Po ponownym otwarciu wybierz pliki jeszcze raz.</p>}</>}
     {warning&&<p role="alert">{warning}</p>}

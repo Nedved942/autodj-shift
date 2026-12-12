@@ -1,5 +1,5 @@
 export type Track = { name: string; path: string }
-export type Style = { name: string; minutes: number; set: boolean; tracks: Track[] }
+export type Style = { spotify?: boolean; name: string; minutes: number; set: boolean; tracks: Track[] }
 export type Plan = {
   styles: [Style, Style]
   mode: 'blocks' | 'fixed' | 'hybrid'
@@ -29,9 +29,10 @@ function nextDay(at: number) {
 }
 
 export function validate(plan: Plan, requireFiles = true) {
+  if(plan.styles.every(s=>s.spotify)) return 'Wybierz Spotify dla jednego stylu. Drugiemu przypisz lokalne pliki.'
   for (const [i, style] of plan.styles.entries()) {
     if (!style.name.trim()) return 'Nadaj nazwę stylowi '+(i+1)+'.'
-    if (requireFiles && !style.tracks.length) return 'Wybierz muzykę dla stylu „'+style.name+'”.'
+    if (requireFiles && !style.spotify && !style.tracks.length) return 'Wybierz muzykę dla stylu „'+style.name+'”.'
     if (plan.mode !== 'fixed' && (!Number.isInteger(style.minutes) || style.minutes < 1 || style.minutes > 180))
       return 'Długość bloku musi wynosić od 1 do 180 minut.'
   }

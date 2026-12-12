@@ -1,3 +1,4 @@
+import {SpotifyDeck, type Bridge} from './spotify.ts'
 import { first, following, type Block, type Plan } from './schedule.ts'
 
 type Media = Pick<HTMLAudioElement,'currentTime'|'volume'|'duration'|'play'|'pause'|'onended'|'onerror'|'load'|'removeAttribute'>
@@ -21,6 +22,7 @@ export class Player {
   decks = [empty(),empty()]
   state: 'scheduled'|'playing'|'paused'|'error'|'stopped'='scheduled'
   error=''
+  spotify?: SpotifyDeck
   private serial=0
   private heldAt=0
   private fadeStart=0
@@ -28,12 +30,21 @@ export class Player {
   private clock: ()=>number
   private notify: ()=>void
 
-  constructor(plan: Plan,create: (path:string)=>Media,notify:()=>void,clock:()=>number=Date.now) {
+  constructor(plan: Plan,create: (path:string)=>Media,notify:()=>void,clock:()=>number=Date.now,bridge?:Bridge) {
     this.plan=plan
     this.clock=clock
     this.create=create
     this.notify=notify
     this.block=first(plan,clock())
+    if(bridge)this.spotify=new SpotifyDeck(bridge,clock,()=>this.waiting,()=>{
+      if(this.state==='playing'&&this.style.spotify)this.rotate()
+    },message=>{
+      if(this.state==='stopped')return
+      this.error=message
+      this.heldAt=clock()
+      this.state='error'
+      this.notify()
+    })
   }
   get deck(){return this.decks[this.block.side]}
   get style(){return this.plan.styles[this.block.side]}
@@ -47,6 +58,7 @@ export class Player {
       this.play()
     }
     if(this.state!=='playing')return
+    if(this.style.spotify){this.spotify?.poll();return}
     if(this.style.set && now>=this.block.end){this.rotate();return}
     const audio=this.deck.media
     if(audio && this.plan.fade && this.style.set){
@@ -60,6 +72,7 @@ export class Player {
     this.state='playing'
     this.error=''
     this.fadeStart=this.clock()
+    if(this.style.spotify&&this.spotify){this.spotify.play();this.notify();return}
     const fail=()=>{
       if(token!==this.serial)return
       this.serial++
@@ -82,6 +95,7 @@ export class Player {
 
   next(){
     if(this.state!=='playing' && this.state!=='error')return
+    if(this.style.spotify){this.spotify?.next();return}
     if(this.state==='error')this.releaseClock()
     const d=this.deck
     this.serial++
@@ -116,6 +130,7 @@ export class Player {
     this.serial++
     this.heldAt=this.clock()
     this.state='paused'
+    if(this.style.spotify)void this.spotify?.pause()
     this.deck.media?.pause()
     this.notify()
   }
@@ -132,10 +147,12 @@ export class Player {
     if(this.clock()>=this.block.end && this.style.set)this.rotate()
     else this.play()
   }
-  stop(){
+  async stop(){
+    const external=this.style.spotify && this.state!=='scheduled'
     this.serial++
     this.state='stopped'
     this.decks.forEach(destroy)
+    if(external)await this.spotify?.pause()
     this.notify()
   }
 }
