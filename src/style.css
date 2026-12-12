@@ -150,3 +150,6 @@ dialog h2,.files span{overflow-wrap:anywhere}
 progress{appearance:none;display:block;margin:10px 0;height:6px;border-radius:4px;overflow:hidden}
 progress::-webkit-progress-bar{background:#323749}
 progress::-webkit-progress-value{background:var(--tone)}
+.card p[role=status]{color:var(--mint)}
+.card p[role]{margin-top:7px;overflow-wrap:anywhere}
+.warning{margin-top:12px}

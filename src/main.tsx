@@ -1,10 +1,10 @@
 import favicon from '../assets/brand/Ikony/Shift-Waves.svg?inline'
 import {useEffect,useRef,useState, type ReactNode} from 'react'
 import {createRoot} from 'react-dom/client'
-import {AudioLines,CalendarClock,Check,ChevronRight,Clock3,FolderOpen,Info,ListMusic,Minus,Pause,PenLine,Play,Plus,SkipForward,Square,X} from 'lucide-react'
+import {AudioLines,CalendarClock,Check,ChevronRight,FolderOpen,Info,ListMusic,Minus,Pause,PenLine,Play,Plus,SkipForward,Square,X} from 'lucide-react'
 import logo from '../assets/brand/Logo/AutoDJ-Shift-skrot.svg'
 import {Player} from './player.ts'
-import {clock,duration,first,minute,preview,validate,type Block,type Plan,type Style,type Track} from './schedule.ts'
+import {clock,duration,first,preview,validate,type Block,type Plan,type Style,type Track} from './schedule.ts'
 import {spotify,createMedia,desktop,extensions,nativeFiles,readPlan,savePlan,webFiles} from './files.ts'
 import './style.css'
 
@@ -65,18 +65,18 @@ function StyleCard({style,index,change,editing}:{editing:boolean;style:Style;ind
     <input hidden ref={file} type="file" multiple accept={extensions.map(ext=>'.'+ext).join(',')}
       onChange={e=>{if(e.target.files)commit(webFiles(e.target.files));e.target.value=''}}/>
     {desktop&&<div className="switch types">
-      <button disabled={editing} aria-pressed={!style.spotify} onClick={()=>change({...style,spotify:false})}>Pliki lokalne</button>
+      <button disabled={editing} aria-pressed={!style.spotify} onClick={()=>{setMessage('');change({...style,spotify:false})}}>Pliki lokalne</button>
       <button disabled={editing} aria-pressed={!!style.spotify} onClick={()=>{setMessage('');change({...style,spotify:true,set:false})}}>Spotify Desktop · beta</button>
     </div>}
     {style.spotify?<button className="source" onClick={async()=>{
       try{const [state,title]=await spotify('read')
-        setMessage(state==='playing'?'Wstrzymaj Spotify przed uruchomieniem automatu.':'Wykryto Spotify · '+(title||'brak tytułu'))
+        setMessage(state!=='paused'||!title?'Wstrzymaj Spotify przed uruchomieniem automatu.':'Wykryto Spotify · '+(title||'brak tytułu'))
       }catch(e){setMessage(String(e))}
     }}><AudioLines className="color"/><span><b>Sprawdź Spotify</b><small>Włącz playlistę na tym komputerze i wstrzymaj ją.</small></span><ChevronRight/></button>:
     <button className="source" onClick={()=>tracks.length?setDialog(true):pick()}>
       <FolderOpen className="color" size={26}/><span><b>{tracks.length?tracks[0].name:'Wybierz muzykę'}</b>
       <small>{tracks.length?'Pliki lokalne · '+tracks.length+' w kolejce':'Pliki z komputera · jeden lub kilka'}</small></span><ChevronRight size={17}/></button>}
-    {message&&<p role="alert">{message}</p>}
+    {message&&<p role={message.startsWith('Wykryto')?'status':'alert'}>{message}</p>}
     <div className="row controls">
       <select disabled={!!style.spotify} aria-label={'Rodzaj muzyki '+(index+1)} value={style.set?'set':'song'} onChange={e=>change({...style,set:e.target.value==='set'})}>
         <option value="song">Dokończ utwór</option><option value="set">Set · pauza i wznów</option>
@@ -218,16 +218,22 @@ function App(){
   const [player,setPlayer]=useState<Player|null>(null)
   const [warning,warn]=useState('')
   const [,redraw]=useState(0)
+  const starting=useRef(false)
   useEffect(()=>{
     if(!player)return
     const id=setInterval(()=>{player.tick();redraw(v=>v+1)},150)
     return ()=>clearInterval(id)
   },[player])
   async function start(next:Plan){
+    if(starting.current)return
+    starting.current=true
+    try { await launch(next) } finally { starting.current=false }
+  }
+  async function launch(next:Plan){
     if(next.styles.some(s=>s.spotify)){
       try{
-        const [status]=await spotify('read')
-        if(status!=='paused'){warn('Uruchom utwór w Spotify Desktop na tym komputerze i wstrzymaj go przed startem.');return}
+        const [status,title]=await spotify('read')
+        if(status!=='paused'||!title){warn('Uruchom utwór w Spotify Desktop na tym komputerze i wstrzymaj go przed startem.');return}
       }catch(e){warn(String(e));return}
     }
     warn('')
@@ -240,7 +246,7 @@ function App(){
     {player?<Live p={player} stop={async()=>{await player.stop();setPlan(player.queued??player.plan);setPlayer(null)}}/>:
       <><Header status="Przed startem"/><Setup initial={plan} accept={start}/>
       {!desktop&&<p className="foot">Wersja przeglądarkowa · Po ponownym otwarciu wybierz pliki jeszcze raz.</p>}</>}
-    {warning&&<p role="alert">{warning}</p>}
+    {warning&&<p className="warning" role="alert">{warning}</p>}
   </main>
 }
 const fav=document.createElement("link")
