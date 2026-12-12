@@ -6,9 +6,17 @@
 
 AutoDJ Shift ma automatycznie zmieniać style muzyczne na jednej sali tanecznej. Organizator wybiera dwa źródła, układa plan wieczoru i włącza automat. Piosenki wybrzmiewają do końca, a długie sety wracają w miejscu pauzy.
 
-**Stan projektu** · W repozytorium są założenia aplikacji, plan rozwoju i materiały marki. Pierwsze wydanie na Windows jest w przygotowaniu. Kod aplikacji i instalator nie są jeszcze dostępne.
+**Stan projektu** · W repozytorium są interaktywny prototyp, dokumentacja i materiały marki. Pierwsze wydanie na Windows jest w przygotowaniu. Kod aplikacji i instalator nie są jeszcze dostępne.
 
 [Plan rozwoju](ROADMAP.md) · [Identyfikacja wizualna](BRAND.md) · [Wskazówki dla osób rozwijających projekt](AGENTS.md)
+
+## Wypróbuj prototyp
+
+[Pobierz prototyp HTML](https://github.com/Nedved942/autodj-shift/raw/refs/heads/main/prototypes/AutoDJ-Shift-Live.html) lub otwórz [plik w repozytorium](prototypes/AutoDJ-Shift-Live.html) i wybierz **Download raw file**. Otwórz pobrany plik w przeglądarce. Symulacja działa lokalnie, bez dźwięku i połączeń z odtwarzaczami.
+
+1. Kliknij **Uruchom automat**, aby przejść z konfiguracji do Live.
+2. Przycisk **Oś czasu** pokazuje bieżący blok i do pięciu kolejnych zmian. Kliknij go ponownie, żeby zwinąć podgląd.
+3. Przy domyślnych ustawieniach wybierz **Do zmiany**, a następnie **Do końca utworu**. Zobaczysz, jak opóźniona zmiana wpływa na plan.
 
 ## Przykład imprezy
 
@@ -53,6 +61,8 @@ cd autodj-shift
 ```
 
 Aby pobrać kolejne zmiany, w katalogu projektu na gałęzi `main` wykonaj `git pull --ff-only`. Instrukcja uruchomienia aplikacji pojawi się wraz z pierwszym działającym kodem.
+
+Testy logiki prototypu można uruchomić z katalogu projektu poleceniem `node prototypes/live.test.cjs`. Używają wbudowanych modułów Node.js i symulują interfejs bez przeglądarki.
 
 ## Licencja
 

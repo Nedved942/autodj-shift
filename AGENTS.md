@@ -8,6 +8,7 @@ Przeczytaj [opis projektu](README.md), [plan rozwoju](ROADMAP.md) oraz [standard
 - Interfejs i dokumentację użytkową pisz po polsku. Zachowaj nazwę AutoDJ Shift i angielskie hasło marki.
 - Ustawienia przechowuj lokalnie. Bez kont AutoDJ Shift, własnego serwera i obowiązkowego połączenia z internetem przy pracy z lokalnymi plikami.
 - Przed startem użyj widoku Minimal (A). Po uruchomieniu automatu pokaż Live (C). „Edytuj plan” otwiera formularz Minimal nad bieżącą sesją. Jeśli jest dostępny widok Studio (B), współdzieli z Live jeden zegar, plan, pozycje i stan odtwarzania.
+- Zapisuj aktualne prototypy w katalogu `prototypes/`. W odpowiedzi udostępnij także plik do pobrania. W widoku Live zachowaj domyślnie zwiniętą oś czasu bez wpływu na odtwarzanie.
 - Podczas odtwarzania oddziel edytowany formularz od aktywnego planu. „Wprowadź zmiany” ma sprawdzić cały formularz przed zastosowaniem. Przy błędzie zachowaj działający plan. „Anuluj” odrzuca szkic. Samo wpisywanie nie może sterować dźwiękiem.
 
 ## Architektura docelowa

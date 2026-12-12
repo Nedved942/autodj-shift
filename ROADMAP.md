@@ -8,6 +8,7 @@
 - [x] Ustalić architekturę hybrydową, pierwszą platformę i zasady rotacji.
 - [x] Umieścić dokumentację i materiały marki w repozytorium.
 - [x] Wybrać Minimal do konfiguracji i Live podczas imprezy. Edycja korzysta z formularza Minimal w ramach trwającej sesji.
+- [x] Udostępnić [prototyp HTML](prototypes/AutoDJ-Shift-Live.html) z rozwijaną osią czasu w Live.
 - [ ] Przeprowadzić próbę pierwszego uruchomienia z nową osobą.
 - [ ] Na Windows sprawdzić sterowanie Spotify Desktop, SoundCloud i Mixcloud. Dla każdego źródła zanotować dostępność pauzy, wznowienia, odczytu pozycji, wykrywania końca, zmiany utworu i regulacji głośności. Sprawdzić również dwa style korzystające z tego samego źródła.
 - [ ] Zdecydować o licencji projektu i zakresie wykorzystania materiałów marki.
@@ -20,7 +21,7 @@
 | 0.2.0 | Bloki czasowe i automatyczna rotacja | Układy 10/20 i 15/15 działają przez kilka cykli. Po upływie czasu kończy się aktualna piosenka, a następna z tej samej kolejki nie startuje. |
 | 0.3.0 | Spotify Desktop | Program rozpoznaje właściwy odtwarzacz i przełącza go z plikami lokalnymi. Zamknięcie odtwarzacza daje czytelny komunikat. |
 | 0.4.0 | Lokalna lista nazwanych linków do setów i integracje z SoundCloud i Mixcloud | Po ponownym otwarciu programu można wybrać zapisany link dla każdego stylu. Dla obu usług sprawdzamy pauzę na granicy bloku i powrót do zapamiętanej pozycji. Obsługujemy niedostępny link oraz utratę połączenia. |
-| 0.5.0 | Konkretne godziny i tryb hybrydowy | Podgląd obejmuje północ. Późniejsze zakończenie utworu nie przesuwa całej siatki godzin. |
+| 0.5.0 | Konkretne godziny i tryb hybrydowy | Rozwijana oś czasu w Live pokazuje bieżący blok, najbliższe zmiany i przejście przez północ. Późniejsze zakończenie utworu nie przesuwa całej siatki godzin. |
 | 0.6.0 | Sterowanie w trakcie imprezy | Działają „Następny utwór” i „Wprowadź zmiany”. Edycję można porzucić bez wpływu na granie. |
 | 0.7.0 | Opcjonalne przejścia | Przy obsługiwanych źródłach set wycisza się przed pauzą i wraca do poprzedniego poziomu po wznowieniu. Sprawdzamy też odtwarzanie bez efektu. |
 | 0.8.0 | Instalator Windows i aktualizacje z GitHub Releases | Instalacja na czystym systemie działa bez narzędzi programistycznych. Aktualizacja zachowuje ustawienia i nie przerywa imprezy. |
