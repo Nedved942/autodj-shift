@@ -1,0 +1,41 @@
+# Praca nad AutoDJ Shift
+
+Przeczytaj [opis projektu](README.md), [plan rozwoju](ROADMAP.md) oraz [standard marki](BRAND.md). Sprawdź bieżący stan plików i zmian użytkownika. Dokumenty opisują też planowane funkcje. Zawsze potwierdź w kodzie i testach, co już działa.
+
+## Cel i interfejs
+
+- Organizator ma skonfigurować imprezę na jednej sali w minutę. Dwa style, dwa wybory źródła, plan, podgląd i start powinny mieścić się w głównym oknie. Dodatkowe opcje pokazuj na żądanie.
+- Interfejs i dokumentację użytkową pisz po polsku. Zachowaj nazwę AutoDJ Shift i angielskie hasło marki.
+- Ustawienia przechowuj lokalnie. Bez kont AutoDJ Shift, własnego serwera i obowiązkowego połączenia z internetem przy pracy z lokalnymi plikami.
+- Podczas odtwarzania oddziel edytowany formularz od aktywnego planu. „Wprowadź zmiany” ma sprawdzić cały formularz przed zastosowaniem. Przy błędzie zachowaj działający plan. „Anuluj” odrzuca szkic. Samo wpisywanie nie może sterować dźwiękiem.
+
+## Architektura docelowa
+
+- Pierwsze wydanie na Windows 10 i 11. Użyj Tauri z interfejsem React i TypeScript. Natywne integracje Windows umieść po stronie Tauri. Zachowaj niezależność widoków i reguł harmonogramu od API Windows, aby można je było wykorzystać w przeglądarce.
+- Oddziel wyliczanie planu od wykonania komend odtwarzacza. Harmonogram powinien przyjmować czas i zdarzenia jako dane wejściowe. W testach symuluj upływ minut bez czekania w czasie rzeczywistym.
+- Dla obu stylów udostępnij ten sam wybór źródeł. Uwzględnij pliki lokalne, Spotify Desktop oraz link do SoundCloud lub Mixcloud. Traktuj sposób odtwarzania (piosenki lub set) oddzielnie od rodzaju źródła.
+- Każde źródło powinno zgłaszać obsługiwane operacje. Sprawdź wykrywanie końca, pauzę, wznowienie, pozycję, głośność i następny utwór. Zweryfikuj, czy dwa style mogą współdzielić usługę bez utraty pozycji. Wyjaśniaj użytkownikowi konkretne ograniczenia wykryte w testach.
+- Zewnętrzny odtwarzacz może zareagować z opóźnieniem. Powiąż zdarzenie z aktywnym źródłem i bieżącym utworem. Ponowne zgłoszenie końca nie może wywołać drugiego przełączenia.
+
+## Reguły rotacji
+
+| Tryb | Następna zmiana |
+| --- | --- |
+| Bloki czasowe | Od faktycznego startu stylu odlicz jego pełny czas. |
+| Konkretne godziny | Korzystaj z ręcznie podanych godzin i przypisanych stylów. |
+| Hybrydowy | Wylicz kolejne godziny z godziny startu i powtarzanych długości bloków. Zachowaj ustalony plan mimo opóźnienia pojedynczej zmiany. |
+
+1. Dla piosenek po osiągnięciu granicy poczekaj na koniec aktualnego utworu. Nie rozpoczynaj następnego utworu z tego bloku. Gdy oba zdarzenia wystąpią jednocześnie, przełącz tylko raz.
+2. Dla setu na granicy bloku wykonaj pauzę. Zachowaj pozycję osobno dla każdego stylu i źródła. Przy powrocie wznów odtwarzanie bez ręcznych znaczników. Nie czekaj na koniec setu.
+3. Przy włączonym przejściu rozpocznij wyciszanie odpowiednio przed granicą. Po wznowieniu wróć łagodnie do poprzedniego poziomu. Steruj tylko wybranym źródłem, bez zmieniania globalnej głośności Windows.
+4. Rozróżniaj polecenie „Następny utwór” od zmiany stylu. W widoku grania pokazuj planowaną godzinę i stan „Czekam na koniec utworu”, gdy trwa opóźnienie.
+
+Do ustalenia przed wdrożeniem obsługi wyjątków pozostają utwór przekraczający kilka bloków, koniec setu przed zmianą i moment zastosowania edycji dotyczącej już trwającego bloku. Opisz wybrane zachowanie w testach po podjęciu decyzji.
+
+## Weryfikacja zmian
+
+- Dla harmonogramu sprawdzaj co najmniej 10/20 i 15/15 minut, północ, opóźniony koniec piosenki, równoczesne zdarzenia, kilka powrotów do setu oraz edycję i anulowanie planu. Porównaj wyniki z przykładem w README.
+- Testy integracji na Windows wykonuj z rzeczywistymi odtwarzaczami. Sprawdź utratę sieci, zamknięcie odtwarzacza i błędny link. Zapewnij czytelny stan i dostęp do sterowania ręcznego. Test symulowany opisz jako symulację.
+- Korzystaj z poleceń dostępnych w aktualnym projekcie. Gdy pojawi się kod, dodaj sprawdzone polecenia uruchamiania, testów i budowania do README. Podaj wykonane testy oraz to, czego nie udało się sprawdzić.
+- Przy zmianie funkcji aktualizuj odpowiedni dokument i kryteria w ROADMAP. Zachowuj rozróżnienie między planem, testem i wydaniem. Decyzja o licencji jest otwarta.
+- Repozytorium jest publiczne. Nie dodawaj tokenów, kluczy podpisu, prywatnych ustawień ani utworów użytkownika. Instalatory publikuj w GitHub Releases. Aktualizację weryfikuj przed instalacją i wykonuj ją poza aktywną imprezą.
