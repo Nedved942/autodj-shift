@@ -1,0 +1,43 @@
+name: Windows
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Test the design prototype
+        run: node prototypes/live.test.cjs
+      - name: Install dependencies
+        if: hashFiles('package-lock.json') != ''
+        run: npm ci
+      - name: Test playback and scheduling
+        if: hashFiles('package-lock.json') != ''
+        run: npm test
+      - name: Build Windows installer
+        if: hashFiles('src-tauri/Cargo.toml') != ''
+        run: npm run tauri build -- --bundles nsis
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('src-tauri/Cargo.toml') != ''
+        with:
+          name: AutoDJ-Shift-Windows-x64
+          if-no-files-found: error
+          path: src-tauri/target/release/bundle/nsis/*.exe
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('src-tauri/Cargo.toml') != ''
+        with:
+          name: dependency-lock
+          path: src-tauri/Cargo.lock
