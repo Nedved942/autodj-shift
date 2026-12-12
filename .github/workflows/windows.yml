@@ -43,7 +43,23 @@ jobs:
         shell: powershell
         timeout-minutes: 4
         run: ./scripts/smoke-windows.ps1
+
+  browser:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: Install Playwright Chromium headless shell
+        run: npx --no-install playwright-core install chromium --only-shell
       - name: Exercise browser playback with generated WAV files
+        env:
+          BROWSER_CHANNEL: chromium-shell
         run: npm run test:audio
       - uses: actions/upload-artifact@v6
         with:

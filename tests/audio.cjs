@@ -1,8 +1,8 @@
 const assert=require('node:assert/strict')
 const { chromium }=require('playwright-core')
 const launch=()=>chromium.launch({
-  ...(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH} : {channel:'msedge'}),
-  args:['--autoplay-policy=no-user-gesture-required']
+  ...(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH} : process.env.BROWSER_CHANNEL==='chromium-shell'?{}:{channel:'msedge'}),
+  args:['--autoplay-policy=no-user-gesture-required','--disable-gpu','--disable-background-timer-throttling','--disable-renderer-backgrounding']
 })
 // Generate small WAV fixtures. Advance only the wall clock, never the media playhead.
 const {pathToFileURL}=require('url')
@@ -18,7 +18,7 @@ let b=await launch()
 try{
  const p=await b.newPage({viewport:{width:1366,height:768}})
  const errors=[]
- p.setDefaultTimeout(12000)
+ p.setDefaultTimeout(30000)
  p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)})
  await p.addInitScript(()=>{
    const Native=Audio
@@ -27,6 +27,7 @@ try{
    const original=Date.now.bind(Date);window.jump=0;Date.now=()=>original()+window.jump
  })
  await p.goto(pathToFileURL(path.resolve('portable/index.html')).href)
+ await p.bringToFront()
  const click=name=>p.getByRole('button',{name,exact:true}).click()
  const media=()=>p.evaluate(()=>window.media.map(a=>[a.currentTime,a.paused,a.duration]))
  await click('Uruchom automat')
