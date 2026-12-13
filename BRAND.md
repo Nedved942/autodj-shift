@@ -6,7 +6,7 @@
 - **Hasło** · Automatic music rotation for dance events.
 - **Znak** · Shift Waves, wariant 01. Litera S łączy dwie fale i nawiązuje do płynnej zmiany stylu muzycznego.
 
-Zachowuj pisownię „AutoDJ Shift” ze spacją i wielkimi literami DJ. Angielskie hasło stosuj w pełnym logo. Interfejs aplikacji jest po polsku.
+Zachowuj pisownię „AutoDJ Shift” ze spacją i wielkimi literami DJ. Angielskie hasło stosuj w pełnym logo. Interfejs aplikacji jest po polsku. W nagłówku za logo umieszczamy osobny, mniejszy podpis „by @pawelzoukgoat”. Na węższych ekranach podpis może znaleźć się pod logo.
 
 ## Dobór wersji
 
