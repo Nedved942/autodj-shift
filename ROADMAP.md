@@ -1,10 +1,10 @@
 # Plan rozwoju AutoDJ Shift
 
-**Stan wersji 0.2.0** · Działają dwie kolejki plików lokalnych, rotacja, trzy tryby harmonogramu, ustawienia lokalne, widoki Minimal, Live i Studio, oś czasu oraz wyciszanie lokalnych setów. W Live możesz zmienić najbliższą godzinę albo wybrać „Po tym utworze”. Tryb hybrydowy pozwala zacząć od razu i wpisać godzinę pierwszej zmiany. Dodano lokalną listę nazwanych linków oraz odtwarzacze SoundCloud i Mixcloud w wersji beta. Spotify Desktop pozostaje w wersji beta na Windows.
+**Stan wersji 0.3.0** · Dla każdego stylu można wczytać folder z podfolderami, ustawić domyślny katalog, zmienić kolejność utworów i włączyć odtwarzanie losowe. Wszystkie trzy harmonogramy mogą zaczynać się od dowolnego stylu. Wyciszanie setów trwa od 1 do 8 sekund, domyślnie 3 sekundy. Studio ma osobne suwaki głośności dla plików i SoundCloud. Usprawniono rozpoznawanie zmiany utworu w Spotify Desktop i obsługę przycisku „Następny utwór”. Spotify, SoundCloud i Mixcloud pozostają w wersji beta.
 
-**Najbliższy krok** · Na komputerze docelowym sprawdzić pełny cykl Spotify → lokalny set → Spotify, a następnie pliki → set internetowy → pliki → wznowienie seta dla obu usług. Osobno sprawdzić dwa sety jednego serwisu, wolną sieć, odmowę autoodtwarzania i ponowne otwarcie programu. Testy automatyczne korzystają z symulowanych odpowiedzi usług.
+**Najbliższy krok** · Na Windows sprawdzić zapis dwóch folderów, ponowne otwarcie programu, zmianę kolejności, brak dostępu do odłączonego dysku i ręczne przywrócenie dostępu. Sprawdzić pełny cykl Spotify → lokalny set → Spotify, a następnie pliki → set internetowy → pliki → wznowienie seta dla obu usług. Osobno sprawdzić dwa sety jednego serwisu, wolną sieć, odmowę autoodtwarzania i ponowne otwarcie programu. Testy automatyczne korzystają z symulowanych odpowiedzi usług.
 
-Numery poniżej porządkują plan prac. Część funkcji z późniejszych etapów można już testować w 0.2.0. Samo dodanie kodu nie oznacza zakończenia prób na sali.
+Numery poniżej porządkują plan prac. Część funkcji z późniejszych etapów można już testować w 0.3.0. Samo dodanie kodu nie oznacza zakończenia prób na sali.
 
 ## Przygotowanie
 
@@ -23,7 +23,8 @@ Numery poniżej porządkują plan prac. Część funkcji z późniejszych etapó
 | --- | --- | --- |
 | 0.1.0 | Tauri, React, TypeScript, główne okno, lokalne pliki i budowanie w GitHub Actions | Na Windows można odtworzyć plik dla każdego z dwóch stylów. Po ponownym uruchomieniu program pamięta ustawienia. |
 | 0.2.0 | Bloki czasowe i automatyczna rotacja | Układy 10/20 i 15/15 działają przez kilka cykli. Po upływie czasu kończy się aktualna piosenka, a następna z tej samej kolejki nie startuje. |
-| 0.3.0 | Spotify Desktop | Program rozpoznaje właściwy odtwarzacz i przełącza go z plikami lokalnymi. Zamknięcie odtwarzacza daje czytelny komunikat. |
+| 0.3.0 | Kolejki lokalne, foldery, styl startowy i Spotify Desktop | Każdy plik gra raz na rundę. Zmiana stylu zachowuje pozycję. Program zaczyna od wybranej karty. |
+| Próby 0.3.0 | Spotify Desktop | Program rozpoznaje właściwy odtwarzacz i przełącza go z plikami lokalnymi. Zamknięcie odtwarzacza daje czytelny komunikat. |
 | 0.4.0 | Lokalna lista nazwanych linków do setów i integracje z SoundCloud i Mixcloud | Po ponownym otwarciu programu można wybrać zapisany link dla każdego stylu. Dla obu usług sprawdzamy pauzę na granicy bloku i powrót do zapamiętanej pozycji. Obsługujemy niedostępny link oraz utratę połączenia. |
 | 0.5.0 | Konkretne godziny i tryb hybrydowy | Rozwijana oś czasu w Live pokazuje bieżący blok, najbliższe zmiany i przejście przez północ. Późniejsze zakończenie utworu nie przesuwa całej siatki godzin. |
 | 0.6.0 | Sterowanie w trakcie imprezy | Działają „Następny utwór” i „Wprowadź zmiany”. Edycję można porzucić bez wpływu na granie. |
@@ -39,7 +40,7 @@ Osoba, która wcześniej nie widziała programu, dostaje gotową playlistę i li
 ## Dalsze kierunki
 
 - Wyszukiwanie setów po tytule lub nazwie DJ-a w SoundCloud i Mixcloud z opcją zapisania wyniku. Najpierw sprawdzić dostęp do wyszukiwania w każdej usłudze.
-- Rozszerzenie widoku Studio o niezależne sterowanie poziomem dźwięku tam, gdzie pozwala na to źródło.
+- Rozważyć zapamiętywanie poziomów głośności między imprezami po próbach na sali.
 - Tempo dla każdego stylu i docelowe BPM. Najpierw ocenić jakość zmiany tempa bez zmiany wysokości dźwięku dla plików lokalnych.
 - Dodatkowe przejścia, w tym krótkie nakładanie dźwięku tam, gdzie można sterować dwoma niezależnymi strumieniami.
 - Strona projektu na Cloudflare Pages z odnośnikiem do instalatora i historią wydań.
