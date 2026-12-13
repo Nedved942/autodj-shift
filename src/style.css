@@ -249,3 +249,42 @@ dialog:has(>.tempo-panel,>.profiles,>.settings){width:min(590px,95%)}
  .bpms>div{grid-template-columns:minmax(0,1fr) 76px 62px}
  .bpms input[type=number]{width:76px}
 }
+
+.signature{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.signature small{font-size:12px;letter-spacing:-.02em;color:var(--muted)}
+.signature b{font-weight:550;color:#b9c9e6}
+.guide ol,.guide ul,.issues{margin:0;padding-left:22px;line-height:1.55;color:#c3cee4}
+.guide li+li,.issues li+li{margin-top:11px}
+.guide li::marker,.guide b{color:var(--fg)}
+.guide ol li::marker{font-weight:700;color:var(--cyan)}
+summary{cursor:pointer;color:var(--cyan);font-weight:600;padding:11px 0}
+details{border-top:1px solid var(--line)}
+.issues{max-height:160px;overflow:auto;overflow-wrap:anywhere;margin-bottom:10px}
+.recovery{margin-top:16px}
+.notice{color:var(--muted);overflow-wrap:anywhere}
+.tempo-value label{display:block;color:var(--cyan);font:600 24px var(--mono);margin:7px 0}
+.tempo-value input[type=number]{background:transparent;color:var(--cyan);border:0;border-bottom:1px solid #3e6074;border-radius:0;font:600 42px var(--mono);padding:0 2px;width:125px;text-align:center;appearance:textfield}
+.tempo-panel input[type=range]{padding:0;cursor:pointer}
+.bpms>div{grid-template-columns:minmax(0,1fr) 90px 80px 84px}
+.bpms select{padding-inline:6px}
+.bpms span small,.bpms b{display:block;font-size:11px;color:var(--mint)}
+@media(max-width:1100px){
+ .signature{flex-direction:column;align-items:flex-start;gap:0}
+ .signature img{width:155px}
+ .signature small{font-size:11px;margin-top:-3px}
+ .profile-tag{display:none}
+ header{gap:15px}
+}
+@media(max-width:800px){
+ header .status{display:none}
+ header:has([aria-label="Profile"]) .signature img{width:150px}
+}
+@media(max-width:620px){
+ header [aria-label="Instrukcja"] span{display:none}
+ header .flex{gap:5px}
+ .bpms>div{grid-template-columns:minmax(0,1fr) 65px 58px 62px;gap:3px;font-size:12px}
+ .bpms input[type=number],.bpms select{width:100%;padding-inline:2px}
+ .bpms small{font-size:11px}
+ .bpms span small{white-space:normal}
+ header:has([aria-label="Profile"]) .signature img,.signature img{width:125px}
+}

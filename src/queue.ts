@@ -57,6 +57,14 @@ export class Rotation {
       ;[this.order[0],this.order[j]]=[this.order[j],this.order[0]]
     }
   }
+  snapshot(){return {cursor:this.cursor,order:[...this.order]}}
+  restore(state:{cursor:number;order:number[]}){
+    if(!state||!Array.isArray(state.order)||state.order.length!==this.size||
+      !Number.isInteger(state.cursor)||state.cursor<0||state.cursor>=this.size||
+      new Set(state.order).size!==this.size||state.order.some(i=>!Number.isInteger(i)||i<0||i>=this.size))return
+    this.order=state.order.slice()
+    this.cursor=state.cursor
+  }
   get index(){return this.order[this.cursor]??0}
   get position(){return this.cursor+1}
   advance(){

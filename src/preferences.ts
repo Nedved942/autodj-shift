@@ -1,4 +1,5 @@
 export type Preferences={
+  fallback?:boolean
   recall:boolean
   expanded:boolean
   fade:boolean
@@ -6,7 +7,7 @@ export type Preferences={
   minutes:[number,number]
 }
 const key='autodj-shift.preferences.v1'
-export const standard=():Preferences=>({recall:true,expanded:false,fade:false,fadeSeconds:3,minutes:[20,20]})
+export const standard=():Preferences=>({fallback:false,recall:true,expanded:false,fade:false,fadeSeconds:3,minutes:[20,20]})
 export function preferences(){
   try{
     const pref:Preferences=JSON.parse(localStorage.getItem(key)??'null')

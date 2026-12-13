@@ -1,4 +1,4 @@
-import {allowed,validBpm} from './tempo.ts'
+import {newTempo,validBpm} from './tempo.ts'
 import {preferences} from './preferences.ts'
 import {convertFileSrc,isTauri,invoke} from '@tauri-apps/api/core'
 import {open} from '@tauri-apps/plugin-dialog'
@@ -44,7 +44,11 @@ export function deserializePlan(value:unknown):Plan{
     style.spotify=desktop&&style.spotify===true
     if(style.spotify)style.set=false
     const t=style.tempo
-    if(t&&(!['percent','bpm'].includes(t.mode)||!allowed(t.percent/100)||!validBpm(t.target)||!t.bpms||typeof t.bpms!=='object'))delete style.tempo
+    if(t){
+      const mode=t.mode==='bpm'&&validBpm(t.target)?'bpm':'original'
+      style.tempo={...newTempo(),mode,target:mode==='bpm'?t.target:70,
+        bpms:t.bpms&&typeof t.bpms==='object'?t.bpms:{},factors:t.factors??{}}
+    }
     if(desktop){
       style.tracks=style.tracks.filter(t=>typeof t.name==='string'&&typeof t.path==='string'&&/^(?:[a-z]:[\\/]|\\\\)/i.test(t.path)&&isAudio(t.name))
     }else{
@@ -70,8 +74,10 @@ export function snapshot(p:Plan){
       s.tracks=[]
     }
     if(s.tempo){
-      const ids=desktop?s.tracks.map(t=>t.path):s.order??[]
+      const ids=desktop&&s.tracks.length?s.tracks.map(t=>t.path):s.order??[]
       const original=s.tempo.bpms
+      const factors=s.tempo.factors??{}
+      s.tempo.factors=Object.fromEntries(ids.filter(id=>[1,2,.5].includes(factors[id])).map(id=>[id,factors[id]]))
       s.tempo.bpms=Object.fromEntries(ids.filter(id=>validBpm(original[id])).map(id=>[id,original[id]]))
     }
   }

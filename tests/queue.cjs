@@ -23,6 +23,11 @@ async function run(native){
       // Run the web directory-input fallback, or simulate only the native
       // file selection bridge. This test never needs access to a music library.
       Object.defineProperty(window,'showDirectoryPicker',{value:undefined})
+      // Mock metadata for the synthetic empty directory entries too.
+      const create=document.createElement.bind(document)
+      document.createElement=(tag,...args)=>tag!=='audio'?create(tag,...args):{
+        duration:240,set src(v){queueMicrotask(()=>this.onloadedmetadata?.())},removeAttribute(){},load(){}
+      }
       window.played=[]
       window.Audio=class{
         constructor(path){this.path=path;this.duration=240;this.currentTime=2}

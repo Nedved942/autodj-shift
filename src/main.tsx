@@ -1,9 +1,13 @@
+import {Guide} from './Guide.tsx'
+import {inspect} from './check.ts'
+import {recordIssue} from './history.ts'
+import {protect,interrupted,clearSession,sameQueue,type Session} from './session.ts'
 import {TempoPanel} from './TempoPanel.tsx'
 import {tempoLabel} from './tempo.ts'
 import {Profiles} from './Profiles.tsx'
 import {Settings} from './Settings.tsx'
 import {preferences} from './preferences.ts'
-import {Gauge,Library,Settings as Gear} from 'lucide-react'
+import {BookOpen,Gauge,Library,Settings as Gear} from 'lucide-react'
 import {LocalSource} from './LocalSource.tsx'
 import {SetPicker} from './SetPicker.tsx'
 import {WidgetMedia} from './widget.ts'
@@ -109,7 +113,7 @@ function StyleCard({style,index,change,editing,starts,choose}:{starts:boolean;ch
 type SetupProps={initial:Plan;player?:Player;close?:()=>void;accept:(p:Plan,end:number)=>void}
 function Setup({initial,player,close,accept}:SetupProps){
   const [form,set]=useState(initial)
-  const [panel,setPanel]=useState<'profiles'|'settings'|null>(null)
+  const [panel,setPanel]=useState<'profiles'|'settings'|'guide'|null>(null)
   const [current,setCurrent]=useState('')
   const [revision,refresh]=useState(0)
   const dismiss=()=>setPanel(null)
@@ -139,9 +143,11 @@ function Setup({initial,player,close,accept}:SetupProps){
   const next=first(form,now).from
   return <>
     {!player&&<Header status="Przed startem">
-      <button aria-label="Profile" onClick={()=>setPanel('profiles')}><Library/>Profile{current&&<span className="clip profile-tag" title={current}>{current}</span>}</button>
+      <button aria-label="Instrukcja" title="Instrukcja" onClick={()=>setPanel('guide')}><BookOpen/><span>Instrukcja</span></button>
+      <button aria-label="Profile"  onClick={()=>setPanel('profiles')}><Library/>Profile{current&&<span className="clip profile-tag" title={current}>{current}</span>}</button>
       <button aria-label="Ustawienia" onClick={()=>setPanel('settings')}><Gear/><span>Ustawienia</span></button>
     </Header>}
+    {panel==='guide'&&<Modal label="Instrukcja" close={dismiss}><Guide close={dismiss}/></Modal>}
     {panel==='profiles'&&<Modal label="Profile imprez" close={dismiss}>
       <Profiles plan={form} current={current} saved={setCurrent} close={dismiss}
         load={(plan,name)=>{set(plan);setCurrent(name);error('');refresh(n=>n+1);dismiss()}}/>
@@ -276,6 +282,7 @@ function Live({p,stop}:{p:Player;stop:()=>void}){
         {expanded&&<section className="panel stack timeline"><div className="row"><h3>Oś czasu</h3><small>{b.from-b.planned>=1000?'Plan '+clock(b.planned)+' · start '+clock(b.from):'Planowane godziny'}</small></div>
         <Timeline rows={rows} plan={nextPlan} player={p}/></section>}
       </>}
+      {p.notice&&!failed&&<div className="row notice" role="status">{p.notice}<button aria-label="Ukryj komunikat" onClick={()=>p.notice=''}><X/></button></div>}
       {failed&&<p role="alert">{p.error}</p>}
       {p.loading&&<p>Jeśli odtwarzanie nie ruszy samo, kliknij ▶ w odtwarzaczu poniżej.</p>}
       <div className="flex transport">
@@ -301,11 +308,16 @@ function Live({p,stop}:{p:Player;stop:()=>void}){
 }
 
 function Header({children,status}:{children:ReactNode;status:string}){
-  return <header><img src={logo} alt="AutoDJ Shift"/><span className="status"><i className="dot"/>{status}</span>
+  return <header><div className="signature"><img src={logo} alt="AutoDJ Shift"/><small>by <b>@pawelzoukgoat</b></small></div><span className="status"><i className="dot"/>{status}</span>
     <div className="flex">{children}</div></header>
 }
 function App(){
   const [plan,setPlan]=useState(readPlan)
+  const [session,recover]=useState(interrupted)
+  const [restoring,restore]=useState(false)
+  const [status,checking]=useState('')
+  const abort=useRef<AbortController|null>(null)
+  function discard(){clearSession();recover(null);restore(false);warn('')}
   const [player,setPlayer]=useState<Player|null>(null)
   const [warning,warn]=useState('')
   const [,redraw]=useState(0)
@@ -313,30 +325,62 @@ function App(){
   useEffect(()=>{
     if(!player)return
     const id=setInterval(()=>{player.tick();redraw(v=>v+1)},150)
-    return ()=>clearInterval(id)
+    const release=protect(player)
+    return ()=>{clearInterval(id);release()}
   },[player])
-  async function start(next:Plan){
+  async function start(next:Plan,_end?:number,replay:Session|null=restoring?session:null){
     if(starting.current)return
-    starting.current=true
-    try { await launch(next) } finally { starting.current=false }
-  }
-  async function launch(next:Plan){
-    if(next.styles.some(s=>s.spotify)){
-      try{
-        const [status,title]=await spotify('read')
-        if(status!=='paused'||!title){warn('Uruchom utwór w Spotify Desktop na tym komputerze i wstrzymaj go przed startem.');return}
-      }catch(e){warn(String(e));return}
+    if(replay&&!sameQueue(replay.plan,next)){
+      warn('Wskaż te same nagrania na obu kartach lub wybierz „Zacznij od początku”.')
+      return
     }
+    starting.current=true
+    const controller=new AbortController()
+    abort.current=controller
+    checking('Sprawdzam źródła…')
     warn('')
-    releaseUnused(next)
-    if(!savePlan(next))warn('Nie udało się zapisać ustawień na tym urządzeniu.')
-    const p=new Player(next,createMedia,()=>redraw(v=>v+1),Date.now,spotify,link=>new WidgetMedia(link))
-    setPlayer(p)
-    p.tick()
+    try{
+      const ready=structuredClone(next)
+      const fallback=preferences().fallback===true
+      const notice=await inspect(ready,controller.signal,checking,fallback)
+      if(controller.signal.aborted)return
+      const p=new Player(ready,createMedia,()=>redraw(v=>v+1),Date.now,spotify,link=>new WidgetMedia(link))
+      p.fallback=fallback
+      p.notice=notice
+      if(replay){
+        if(replay.queued&&!validate(replay.queued))p.queued=replay.queued
+        p.restore(replay.state)
+      }
+      releaseUnused(ready)
+      if(!savePlan(p.queued??ready))warn('Nie udało się zapisać ustawień na tym urządzeniu.')
+      recover(null);restore(false);setPlayer(p);p.tick()
+    }catch(e){
+      if(!controller.signal.aborted){
+        const msg=e instanceof Error?e.message:String(e)
+        recordIssue(msg);warn(msg)
+      }
+    }finally{starting.current=false;checking('')}
+  }
+  function resumeSession(){
+    if(!session)return
+    if(validate(session.plan)){
+      setPlan(session.plan);restore(true)
+    }else void start(session.plan,undefined,session)
   }
   return <main>
-    {player?<Live p={player} stop={async()=>{await player.stop();const final=player.queued??player.plan;releaseUnused(final);setPlan(final);setPlayer(null)}}/>:
-      <><Setup initial={plan} accept={start}/>
+    {player?<Live p={player} stop={async()=>{await player.stop();clearSession();const final=player.queued??player.plan;releaseUnused(final);setPlan(final);setPlayer(null)}}/>:
+      <>
+      {session&&<section className="panel stack recovery">
+        <h3>Przerwana impreza · {session.plan.styles[session.state.block.side].name}</h3>
+        <small>{new Date(session.time).toLocaleString('pl-PL')} · {restoring?'Wskaż ponownie te same pliki i kliknij „Uruchom automat”.':'Możesz wrócić do planu i pozycji lokalnych nagrań. Set z linku zacznie od początku, a Spotify skorzysta z bieżącej sesji.'}</small>
+        <div className="row"><button onClick={discard}>{restoring?'Zacznij od początku':'Odrzuć zapis'}</button>
+          {!restoring&&<button className="primary" onClick={resumeSession}>Odzyskaj sesję</button>}</div>
+      </section>}
+      <Setup key={String(restoring)} initial={plan} accept={start}/>
+      {status&&<Modal label="Kontrola przed startem" close={()=>abort.current?.abort()}>
+        <div className="stack"><h3>Kontrola przed startem</h3><span role="status">{status}</span>
+        <button onClick={()=>abort.current?.abort()}>Anuluj start</button></div>
+      </Modal>}
       {!desktop&&<p className="foot">Wersja przeglądarkowa · Po ponownym otwarciu wczytaj zapisany folder lub wybierz pliki.</p>}</>}
     {warning&&<p className="warning" role="alert">{warning}</p>}
   </main>

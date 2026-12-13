@@ -331,18 +331,18 @@ test('buffering never consumes the fade-in or moves the next switch',async()=>{
   assert.equal(p.block.end,start+20*minute)
 })
 
-import {estimateBpm,newTempo,rateFor} from '../src/tempo.ts'
+import {estimateBpm,newTempo,rateFor,matching} from '../src/tempo.ts'
 test('tempo updates immediately without restarting a song or changing block times',()=>{
   const cfg=plan()
-  cfg.styles[0].tempo={...newTempo(),percent:110}
+  cfg.styles[0].tempo={...newTempo(),mode:'bpm',target:110,bpms:{'0X':100,'0Y':100}}
   const {p,created,at}=scenario(cfg)
   const song=p.deck.media
   assert.equal(song.playbackRate,1.1)
   assert.equal(song.preservesPitch,true)
   song.currentTime=47
   const draft=structuredClone(cfg)
-  draft.styles[0].tempo.percent=86
-  draft.styles[1].tempo={...newTempo(),percent:95}
+  draft.styles[0].tempo.target=86
+  draft.styles[1].tempo={...newTempo(),mode:'bpm',target:95,bpms:{'1X':100}}
   p.apply(draft,p.block.end)
   assert.equal(created.length,1)
   assert.equal(song.currentTime,47)
@@ -352,7 +352,7 @@ test('tempo updates immediately without restarting a song or changing block time
   assert.equal(p.deck.media.playbackRate,.95)
   at(40);assert.equal(p.deck.media.playbackRate,.86)
 })
-test('target BPM follows the actual track and skips external sources and extreme rates',()=>{
+test('target BPM follows the actual track skips external sources and clamps extreme rates',()=>{
   const cfg=plan(),s=cfg.styles[0]
   s.tempo={...newTempo(),mode:'bpm',target:108,bpms:{'0X':120,'0Y':100}}
   const {p}=scenario(cfg)
@@ -362,12 +362,12 @@ test('target BPM follows the actual track and skips external sources and extreme
   assert.equal(rateFor({...s,spotify:true},s.tracks[0]),1)
   assert.equal(rateFor({...s,link:{}},s.tracks[0]),1)
   s.tempo.target=180
-  assert.equal(rateFor(s,s.tracks[0]),1)
+  assert.equal(rateFor(s,s.tracks[0]),1.2)
 })
 test('local BPM estimation on periodic pulses, short clips and silence',()=>{
   const rate=12000
   assert.equal(estimateBpm(new Float32Array(rate*15),rate),0)
-  for(const bpm of [80,96,110,120,128,144,160]){
+  for(const bpm of [60,70,80,96,110,120,128,144,160]){
     const data=new Float32Array(rate*20)
     for(let i=0;i<data.length;i++){
       const t=(i/rate)%(60/bpm)
@@ -393,4 +393,42 @@ test('a syncopated 96 BPM groove is not misread as 128 BPM',()=>{
     for(const beat of [1,3,3.75])tap(beat,200,.055)
   }
   assert.equal(estimateBpm(samples,rate),96)
+})
+test('automatic beat correction, explicit override and both rate limits',()=>{
+  const t={...newTempo(),mode:'bpm',target:70,bpms:{song:140}},track={path:'song'}
+  assert.equal(matching(t,track).rate,1)
+  assert.equal(matching(t,track).automatic,true)
+  t.factors={song:1}
+  assert.equal(matching(t,track).result,112)
+  t.factors.song=.5;t.target=85
+  assert.equal(matching(t,track).result,84)
+  t.factors={};t.bpms.song=60;t.target=120
+  assert.equal(matching(t,track).rate,1)
+  t.factors.song=2;t.bpms.song=35;t.target=70
+  assert.equal(matching(t,track).rate,1)
+})
+test('unreadable files advance once and stop at exhaustion',async()=>{
+  const {p,created}=scenario()
+  p.deck.media.onerror();await Promise.resolve()
+  assert.equal(p.deck.media.path,'0Y')
+  p.deck.media.onerror();await Promise.resolve()
+  assert.equal(p.state,'error')
+  assert.equal(created.length,2)
+})
+test('optional fallback cannot bounce between two broken sources',async()=>{
+  const {p,created}=scenario(plan('blocks'))
+  p.fallback=true
+  for(let i=0;i<4;i++){p.deck.media.onerror();await Promise.resolve()}
+  assert.equal(p.state,'error');assert.equal(p.block.side,1);assert.equal(created.length,4)
+})
+test('resume restores local playhead, queue and time left in a relative block',()=>{
+  const cfg=plan('blocks')
+  const {p,at}=scenario(cfg)
+  at(8);p.next();p.deck.media.currentTime=41
+  const snap=p.checkpoint()
+  const restored=new Player(cfg,path=>({path,pause(){},play(){return Promise.resolve()}}),()=>{},()=>start+45*minute)
+  restored.restore(snap);restored.tick()
+  assert.equal(restored.block.end,start+57*minute)
+  assert.equal(restored.deck.media.currentTime,41)
+  assert.equal(restored.deck.media.path,'0Y')
 })

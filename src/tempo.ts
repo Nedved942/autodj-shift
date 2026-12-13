@@ -1,37 +1,41 @@
 import type {Style,Track} from './schedule.ts'
 
 export type Tempo={
-  mode:'percent'|'bpm'
-  percent:number
+  mode:'original'|'bpm'
   target:number
   bpms:Record<string,number>
+  // A manual factor locks the interpretation even after changing the target.
+  factors?:Record<string,number>
 }
-export const newTempo=():Tempo=>({mode:'percent',percent:100,target:120,bpms:{}})
+export const newTempo=():Tempo=>({mode:'original',target:70,bpms:{}})
 export const keyFor=(track:Track)=>track.identity??track.path
 export const validBpm=(b:number)=>Number.isFinite(b)&&b>=30&&b<=300
-export const allowed=(rate:number)=>Number.isFinite(rate)&&rate>=.8&&rate<=1.2
-
+export const round=(n:number)=>Math.round(n*10)/10
+export const clampRate=(n:number)=>Math.max(.8,Math.min(1.2,n))
+export function matching(t:Tempo,track:Track){
+  const key=keyFor(track),raw=t.bpms[key]
+  if(!validBpm(raw)||!validBpm(t.target))return
+  const factor=t.factors?.[key]
+  const half=raw>=120 && raw<=200 && t.target<=90 && raw>=t.target*1.4
+  const double=raw>=55 && raw<=90 && t.target>=110 && t.target>=raw*1.6
+  const auto=half ? .5 : double ? 2 : 1
+  const scale=factor===1||factor===.5||factor===2?factor:auto
+  const source=raw*scale
+  const requested=t.target/source
+  const rate=clampRate(requested)
+  return {raw,source,rate,result:round(source*rate),limited:requested!==rate,scale,automatic:!factor&&auto!==1}
+}
 export function rateFor(style:Style,track?:Track){
   const tempo=style.tempo
-  if(!tempo||style.link||style.spotify)return 1
-  if(tempo.mode==='percent')return allowed(tempo.percent/100)?tempo.percent/100:1
-  const bpm=track&&tempo.bpms[keyFor(track)]
-  if(!bpm||!validBpm(bpm)||!validBpm(tempo.target))return 1
-  const rate=tempo.target/bpm
-  return allowed(rate)?rate:1
+  if(tempo?.mode!=='bpm'||!track||style.link||style.spotify)return 1
+  return matching(tempo,track)?.rate??1
 }
-
 export function tempoLabel(style:Style,track?:Track){
-  const tempo=style.tempo
-  if(!tempo||style.link||style.spotify)return 'Tempo'
-  if(tempo.mode==='bpm'){
-    if(track){
-      const bpm=tempo.bpms[keyFor(track)]
-      if(!validBpm(bpm)||!validBpm(tempo.target)||!allowed(tempo.target/bpm))return 'Oryginał'
-    }
-    return tempo.target+' BPM'
-  }
-  return tempo.percent===100?'Tempo':(tempo.percent>100?'+':'')+(tempo.percent-100)+'%'
+  const t=style.tempo
+  if(t?.mode!=='bpm'||style.link||style.spotify)return 'Tempo'
+  if(!track)return t.target+' BPM'
+  const m=matching(t,track)
+  return m?m.result+' BPM'+(m.limited?' · limit':''):'Oryginał'
 }
 
 // Measure periodic changes in bass and broadband energy at 200 samples/s.
@@ -57,7 +61,7 @@ export function estimateBpm(data:Float32Array,sampleRate:number){
     curve[i]=onset;total+=onset*onset
   }
   if(total<.001)return 0
-  const correlation=new Float32Array(750)
+  const correlation=new Float32Array(810)
   for(let lag=58;lag<correlation.length;lag++){
     let v=0
     for(let i=lag;i<count;i++)v+=curve[i]*curve[i-lag]
@@ -65,7 +69,7 @@ export function estimateBpm(data:Float32Array,sampleRate:number){
   }
   const score=(n:number)=>Math.max(correlation[n-1],correlation[n],correlation[n+1])
   let best=0,offset=0
-  for(let lag=60;lag<=185;lag++){
+  for(let lag=60;lag<=200;lag++){
     // Include four-beat repetition so syncopated accents do not win over the bar.
     const value=correlation[lag]+.55*score(lag*2)+.32*score(lag*3)+.48*score(lag*4)
     const weight=value*(1-.12*Math.abs(Math.log2(lag/100)))

@@ -1,5 +1,6 @@
-import {useState} from 'react'
-import {FolderOpen,Plus,Save,Trash2,X} from 'lucide-react'
+import {exportProfile,importProfile} from './transfer.ts'
+import {useRef,useState} from 'react'
+import {Download,FolderOpen,Plus,Save,Trash2,Upload,X} from 'lucide-react'
 import {blankPlan,deserializePlan,desktop,profiles,saveProfile,storeProfiles,type Profile} from './files.ts'
 import {validate,type Plan} from './schedule.ts'
 
@@ -11,6 +12,20 @@ export function Profiles({plan,current,load,close,saved}:{
   const [error,warn]=useState('')
   const [pending,ask]=useState<Pending>()
   const [items,set]=useState<Profile[]|null>(()=>{try{return profiles()}catch{return null}})
+  const input=useRef<HTMLInputElement>(null)
+  const [notice,info]=useState('')
+  async function receive(file:File){
+    try{
+      const item=await importProfile(file)
+      const all=profiles()
+      const base=item.name
+      let i=2
+      while(all.some(p=>p.name.toLowerCase()===item.name.toLowerCase()))item.name=base.slice(0,46)+' ('+(i++)+')'
+      const next=[item,...all]
+      storeProfiles(next);set(next);ask(undefined);warn('')
+      info('Zaimportowano „'+item.name+'”. Wczytaj profil i wskaż pliki na tym komputerze.')
+    }catch{warn('Nie udało się zaimportować profilu. Wybierz plik JSON wyeksportowany z AutoDJ Shift.')}
+  }
   const title=name.trim()
   const conflict=items?.some(p=>p.name.toLowerCase()===title.toLowerCase())
   function commit({action,name}:Pending){
@@ -43,6 +58,10 @@ export function Profiles({plan,current,load,close,saved}:{
       <div className="row"><button onClick={()=>ask(undefined)}>Anuluj</button>
       <button onClick={()=>commit(pending)}>{pending.action==='delete'?'Usuń profil':pending.action==='new'?'Utwórz nową':'Nadpisz'}</button></div>
     </div>}
+    <input hidden ref={input} type="file" accept=".json" onChange={e=>{
+      const file=e.target.files?.[0];e.target.value='';if(file)void receive(file)
+    }}/>
+    {notice&&<small role="status">{notice}</small>}
     {error&&<small role="alert">{error}</small>}
     {items===null?<small role="alert">Nie można odczytać zapisanych profili.</small>:
       items.length?<div className="profile-list">{items.map(item=><div key={item.name} className="flex">
@@ -52,8 +71,10 @@ export function Profiles({plan,current,load,close,saved}:{
         <button aria-label={'Wczytaj profil '+item.name} onClick={()=>{
           try{load(deserializePlan(item.plan),item.name)}catch{warn('Nie udało się odczytać tego profilu.')}
         }}><FolderOpen/>Wczytaj</button>
+        <button aria-label={'Eksportuj profil '+item.name} title="Eksportuj profil" onClick={()=>exportProfile(item).catch(()=>warn('Nie udało się wyeksportować profilu.'))}><Download/></button>
         <button aria-label={'Usuń profil '+item.name} onClick={()=>ask({action:'delete',name:item.name})}><Trash2/></button>
       </div>)}</div>:<small>Wpisz nazwę i zapisz pierwszy profil. Możesz też zapisać sam harmonogram przed wyborem muzyki.</small>}
-    <div className="row"><button onClick={()=>ask({action:'new',name:''})}><Plus/>Nowa impreza</button><button onClick={close}>Zamknij</button></div>
+    <small>Eksport JSON zawiera nazwy plików i linki do setów. Nagrania przenieś osobno.</small>
+    <div className="row"><button onClick={()=>ask({action:'new',name:''})}><Plus/>Nowa impreza</button><button onClick={()=>input.current?.click()}><Upload/>Importuj</button><button onClick={close}>Zamknij</button></div>
   </div>
 }

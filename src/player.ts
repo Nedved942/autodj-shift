@@ -1,3 +1,4 @@
+import {recordIssue} from './history.ts'
 import {rateFor} from './tempo.ts'
 import {Rotation} from './queue.ts'
 import type {Style} from './schedule.ts'
@@ -9,6 +10,7 @@ class Deck {
   media:Media|null=null
   order:Rotation
   level=1
+  offset=0
   constructor(style:Style){this.order=new Rotation(style)}
   get index(){return this.order.index}
 }
@@ -23,7 +25,37 @@ const destroy = (d: Deck) => {
   a.load()
 }
 
+export type ResumeState={
+  block:Block
+  at:number
+  scheduled:boolean
+  decks:{position:number;level:number;rotation:ReturnType<Rotation['snapshot']>}[]
+}
 export class Player {
+  fallback=false
+  notice=''
+  private failed=new Set<string>()
+  private swapped=false
+  private began=Infinity
+  checkpoint():ResumeState{
+    return {block:{...this.block},at:this.now,scheduled:this.state==='scheduled',
+      decks:this.decks.map(d=>({position:d.media?.currentTime||d.offset,level:d.level,rotation:d.order.snapshot()}))}
+  }
+  restore(state:ResumeState){
+    const now=this.clock(),b=state.block
+    for(const [i,d] of this.decks.entries()){
+      const saved=state.decks[i]
+      d.order.restore(saved.rotation)
+      if(saved.position>0&&Number.isFinite(saved.position))d.offset=saved.position
+      if(saved.level>=0&&saved.level<=1)d.level=saved.level
+    }
+    const gap=this.plan.mode==='blocks'?now-state.at:0
+    this.block={...b,planned:b.planned+gap,from:b.from+gap,end:b.end+gap}
+    if(this.plan.mode!=='blocks'&&now>=b.end){
+      if(this.queued)this.advance()
+      else this.block=following(this.plan,b,now)
+    }
+  }
   plan: Plan
   queued: Plan | null = null
   block: Block
@@ -52,6 +84,7 @@ export class Player {
       if(this.state==='playing'&&this.style.spotify)this.rotate()
     },message=>{
       if(this.state==='stopped')return
+      recordIssue(message)
       this.error=message
       this.heldAt=clock()
       this.state='error'
@@ -81,6 +114,11 @@ export class Player {
       this.play()
     }
     if(this.state!=='playing')return
+    if(now-this.began>=3000){
+      this.failed.clear()
+      this.swapped=false
+      this.began=Infinity
+    }
     if(this.style.spotify){this.spotify?.poll();return}
     if(this.style.set && now>=this.block.end){this.rotate();return}
     this.applyVolume(now)
@@ -119,6 +157,7 @@ export class Player {
     this.error=''
     this.loading=!!link
     this.fadeStart=Infinity
+    this.began=Infinity
     if(this.style.spotify&&this.spotify){this.spotify.play();this.notify();return}
     const fail=()=>{
       if(token!==this.serial)return
@@ -127,13 +166,42 @@ export class Player {
       this.state='error'
       this.loading=false
       this.error=link?'Set nie odpowiada. Sprawdź połączenie i dostępność nagrania, potem kliknij Ponów.': 'Nie udało się odtworzyć „'+file.name+'”. Sprawdź dostęp do pliku lub wybierz następny.'
+      recordIssue(this.error)
       destroy(d)
+      d.offset=0
+      if(!link){
+        this.failed.add(file.path)
+        const available=this.style.tracks.some(t=>!this.failed.has(t.path))
+        if(available){
+          this.notice='Pominięto niedostępny plik · '+file.name
+          const id=this.serial
+          queueMicrotask(()=>{
+            if(this.serial!==id)return
+            for(let k=0;k<this.style.tracks.length*2;k++){
+              d.order.advance()
+              if(!this.failed.has(this.style.tracks[d.index].path))break
+            }
+            if(this.clock()>=this.block.end)this.rotate()
+            else this.play()
+          })
+          this.notify()
+          return
+        }
+      }
+      if(this.fallback&&!this.swapped&&Number.isFinite(this.block.end)){
+        this.swapped=true
+        this.notice='Awaria źródła · pominięto styl '+this.style.name
+        this.block={...this.block,end:this.clock()}
+        this.rotate()
+        return
+      }
       this.notify()
     }
     try {
       const media=d.media??(link?this.online!(link):this.create(file.path))
       d.media=media
       this.setRate()
+      if(!link&&d.offset>0){media.currentTime=d.offset;d.offset=0}
       this.applyVolume(this.clock())
       media.onended=()=>{if(token===this.serial)this.next()}
       media.onerror=fail
@@ -142,6 +210,7 @@ export class Player {
         // The schedule runs on the clock, but buffering must not consume
         // the fade-in. Start raising the volume only once playback starts.
         this.fadeStart=this.clock()
+        this.began=this.fadeStart
         this.applyVolume(this.fadeStart)
         if(link){this.loading=false;this.notify()}
       },fail)
@@ -184,6 +253,7 @@ export class Player {
         this.heldAt=this.clock()
         this.state='error'
         this.error='Brak potwierdzenia pauzy. Zamknięto odtwarzacz internetowy. Kliknij Ponów, aby przejść do następnego stylu.'
+        recordIssue(this.error)
         this.notify()
       })
       return
@@ -205,7 +275,7 @@ export class Player {
         if(changed||reordered){
           const keep=!changed&&deck.media&&style.set?
             next.tracks.findIndex(t=>t.path===style.tracks[deck.index]?.path):-1
-          if(keep<0)destroy(deck)
+          if(keep<0){destroy(deck);deck.offset=0}
           deck.order=new Rotation(next,keep)
         }
       }
@@ -236,6 +306,7 @@ export class Player {
         destroy(d)
         this.state='error'
         this.error='Brak potwierdzenia pauzy. Zamknięto set. Ponowienie rozpocznie go od początku.'
+        recordIssue(this.error)
         this.notify()
       })
     }else this.deck.media?.pause()
@@ -250,6 +321,7 @@ export class Player {
   }
   resume(){
     if(this.state!=='paused' && this.state!=='error')return
+    this.failed.clear();this.swapped=false
     this.releaseClock()
     if(this.clock()>=this.block.end && this.style.set)this.rotate()
     else this.play()

@@ -1,3 +1,4 @@
+import {reconnect} from './transfer.ts'
 import {useEffect,useRef,useState} from 'react'
 import {ArrowDown,ArrowUp,ChevronRight,FolderOpen,GripVertical,ListMusic,Plus,Shuffle,X} from 'lucide-react'
 import type {Style,Track} from './schedule.ts'
@@ -39,6 +40,18 @@ export function LocalSource({style,index,change}:{style:Style;index:number;chang
     const current=latest.current.style
     if(!incoming.length){
       tell('Brak obsługiwanych plików audio. Wybierz inne nagrania.')
+      return
+    }
+    if(!add&&current.order?.[0]?.startsWith('file:')){
+      const restored=reconnect(current,incoming)
+      if(restored){
+        latest.current.change(restored);select(folder);tell('Przywrócono kolejność i BPM profilu.')
+        if(folder)show()
+        return
+      }
+      tell('Nie udało się dopasować wszystkich nazw. Wczytano wybrane pliki bez przypisania BPM z profilu.')
+      commit(incoming);select(folder)
+      if(folder)show()
       return
     }
     const order=current.tracks.length?current.tracks.map(t=>t.identity??t.path):current.order

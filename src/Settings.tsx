@@ -1,3 +1,4 @@
+import {historyList,clearIssues} from './history.ts'
 import {useEffect,useState} from 'react'
 import {FolderOpen,X} from 'lucide-react'
 import {preferences,standard,writePreferences} from './preferences.ts'
@@ -6,6 +7,7 @@ import {desktop} from './files.ts'
 import type {Plan} from './schedule.ts'
 
 export function Settings({plan,close,save}:{plan:Plan;close:()=>void;save:(fade?:boolean,seconds?:number)=>void}){
+  const [issues,showIssues]=useState(historyList)
   const [pref,set]=useState(preferences)
   const [folders,update]=useState<(Folder|undefined)[]>([])
   const [changes,mark]=useState<number[]>([])
@@ -43,6 +45,7 @@ export function Settings({plan,close,save}:{plan:Plan;close:()=>void;save:(fade?
     <div className="row"><h2>Ustawienia</h2><button aria-label="Zamknij" onClick={close}><X/></button></div>
     <label className="fade"><input type="checkbox" checked={pref.recall} onChange={e=>set({...pref,recall:e.target.checked})}/>Po otwarciu przywracaj ostatnio uruchomiony plan</label>
     <label className="fade"><input type="checkbox" checked={pref.expanded} onChange={e=>set({...pref,expanded:e.target.checked})}/>Pokaż oś czasu od razu w widoku Live</label>
+    <label className="fade"><input type="checkbox" checked={!!pref.fallback} onChange={e=>set({...pref,fallback:e.target.checked})}/>Po awarii całej kolejki lub seta z linku przejdź do drugiego stylu</label>
     <section className="stack">
       <h3>Nowa impreza</h3>
       <div className="row">{pref.minutes.map((n,i)=><label key={i}>Styl {i+1} <input type="number" aria-label={'Domyślne minuty '+(i+1)} min={1} max={180} value={n||''}
@@ -60,7 +63,11 @@ export function Settings({plan,close,save}:{plan:Plan;close:()=>void;save:(fade?
       </div>):<small>Ta przeglądarka wymaga ręcznego wyboru folderu.</small>}
       <small>Foldery są przypisane do kart we wszystkich profilach. Zmiana skrótu zachowuje obecną kolejkę.</small>
     </section>
-    <small>AutoDJ Shift 0.4.0 · {desktop?'Windows':'Przeglądarka'} · Aktualizacje ręczne</small>
+    <details><summary>Historia błędów ({issues.length})</summary>
+      {issues.length?<><ol className="issues">{issues.map((s,i)=><li key={i}>{s}</li>)}</ol>
+        <button onClick={()=>{clearIssues();showIssues([])}}>Wyczyść historię</button></>:<small>Brak zarejestrowanych problemów.</small>}
+    </details>
+    <small>AutoDJ Shift 0.5.0 · {desktop?'Windows':'Przeglądarka'} · Aktualizacje ręczne</small>
     {error&&<small role="alert">{error}</small>}
     <div className="row"><button onClick={()=>set(standard())}>Przywróć preferencje</button>
     <button className="primary" disabled={busy} onClick={commit}>Zapisz ustawienia</button></div>
