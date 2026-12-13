@@ -1,6 +1,7 @@
+import type {Tempo} from './tempo.ts'
 import {embed,type SavedSet} from './links.ts'
 export type Track = { name: string; path: string; relative?:string; identity?:string }
-export type Style = { order?:string[]; shuffle?:boolean; spotify?: boolean; link?:SavedSet; name: string; minutes: number; set: boolean; tracks: Track[] }
+export type Style = { tempo?:Tempo; order?:string[]; shuffle?:boolean; spotify?: boolean; link?:SavedSet; name: string; minutes: number; set: boolean; tracks: Track[] }
 export type Plan = {
   styles: [Style, Style]
   mode: 'blocks' | 'fixed' | 'hybrid'

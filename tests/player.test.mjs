@@ -330,3 +330,50 @@ test('buffering never consumes the fade-in or moves the next switch',async()=>{
   t+=1500;p.tick();assert.equal(p.deck.media.volume,1)
   assert.equal(p.block.end,start+20*minute)
 })
+
+import {estimateBpm,newTempo,rateFor} from '../src/tempo.ts'
+test('tempo updates immediately without restarting a song or changing block times',()=>{
+  const cfg=plan()
+  cfg.styles[0].tempo={...newTempo(),percent:110}
+  const {p,created,at}=scenario(cfg)
+  const song=p.deck.media
+  assert.equal(song.playbackRate,1.1)
+  assert.equal(song.preservesPitch,true)
+  song.currentTime=47
+  const draft=structuredClone(cfg)
+  draft.styles[0].tempo.percent=86
+  draft.styles[1].tempo={...newTempo(),percent:95}
+  p.apply(draft,p.block.end)
+  assert.equal(created.length,1)
+  assert.equal(song.currentTime,47)
+  assert.equal(song.playbackRate,.86)
+  at(20);assert(p.waiting)
+  song.onended()
+  assert.equal(p.deck.media.playbackRate,.95)
+  at(40);assert.equal(p.deck.media.playbackRate,.86)
+})
+test('target BPM follows the actual track and skips external sources and extreme rates',()=>{
+  const cfg=plan(),s=cfg.styles[0]
+  s.tempo={...newTempo(),mode:'bpm',target:108,bpms:{'0X':120,'0Y':100}}
+  const {p}=scenario(cfg)
+  assert.equal(p.deck.media.playbackRate,.9)
+  p.next();assert.equal(p.deck.media.playbackRate,1.08)
+  assert.equal(rateFor(s,{path:'unknown'}),1)
+  assert.equal(rateFor({...s,spotify:true},s.tracks[0]),1)
+  assert.equal(rateFor({...s,link:{}},s.tracks[0]),1)
+  s.tempo.target=180
+  assert.equal(rateFor(s,s.tracks[0]),1)
+})
+test('local BPM estimation on periodic pulses, short clips and silence',()=>{
+  const rate=12000
+  assert.equal(estimateBpm(new Float32Array(rate*15),rate),0)
+  for(const bpm of [80,96,110,120,128,144,160]){
+    const data=new Float32Array(rate*20)
+    for(let i=0;i<data.length;i++){
+      const t=(i/rate)%(60/bpm)
+      data[i]=Math.exp(-t*25)*Math.sin(2*Math.PI*90*t)
+    }
+    assert.equal(estimateBpm(data.subarray(0,rate*4),rate),0)
+    assert(Math.abs(estimateBpm(data,rate)-bpm)<=1,'BPM '+bpm)
+  }
+})

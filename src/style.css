@@ -212,3 +212,40 @@ input[type=range]{padding:0;min-height:24px;width:110px;accent-color:var(--cyan)
   .queue .files li{gap:4px}.queue .files button{padding:5px}
   .queue .files li>svg{display:none}.queue .files small{min-width:14px}
 }
+
+/* Profiles, defaults and local tempo */
+header .flex:has([aria-label="Profile"]){gap:9px}
+.profile-tag{max-width:180px;color:var(--cyan)}
+.name-tempo{margin:4px 0 14px;justify-content:space-between}
+.name-tempo .title,.setup .name-tempo .title{min-width:0;margin:0}
+.name-tempo .speed-button{flex:none;color:var(--tone);padding:6px 11px;font-size:13px;border-radius:20px;gap:6px}
+.speed-button svg{width:16px}
+dialog:has(>.tempo-panel,>.profiles,>.settings){width:min(590px,95%)}
+.profiles small,.settings small,.tempo-panel small{line-height:1.55}
+.profiles .clip,.settings .clip{display:block}
+.profile-list,.bpms{max-height:36vh;overflow:auto}
+.profile-list>div,.bpms>div,.settings section{padding:12px 0;border-top:1px solid var(--line)}
+.settings section{gap:12px;padding-bottom:0}
+.profile-name,.settings .flex{flex-wrap:wrap}
+.profile-name input{min-width:130px}
+.settings input[type=number],.tempo-panel input[type=number]{width:90px;font-family:var(--mono)}
+.confirm-box{border-radius:12px;background:var(--bg);padding:16px;overflow-wrap:anywhere}
+.tempo-panel .switch button{flex:1;justify-content:center}
+.tempo-value{text-align:center}
+.tempo-value output{display:block;color:var(--cyan);font:600 44px var(--mono)}
+.tempo-panel input[type=range]{width:100%;accent-color:var(--cyan)}
+.bpms>div{display:grid;grid-template-columns:minmax(0,1fr) 92px 74px;gap:8px;align-items:center;font-size:14px}
+.bpms>div:first-child{position:sticky;top:0;background:var(--panel)}
+.bpms>div>:last-child{text-align:right}
+.tempo-panel .note{color:var(--mint)}
+@media(max-height:820px){.name-tempo{margin-bottom:8px}}
+@media(max-width:850px){.profile-tag{display:none}}
+@media(max-width:600px){
+ header [aria-label="Ustawienia"] span,header:has([aria-label="Profile"]) .status{display:none}
+ header:has([aria-label="Profile"]){gap:4px}
+ header:has([aria-label="Profile"]) img{width:42%}
+ header .flex:has([aria-label="Profile"]) button{padding-inline:9px}
+ .profile-list button,.profiles .primary,.settings .primary{padding-inline:9px}
+ .bpms>div{grid-template-columns:minmax(0,1fr) 76px 62px}
+ .bpms input[type=number]{width:76px}
+}

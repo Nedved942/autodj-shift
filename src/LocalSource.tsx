@@ -42,6 +42,16 @@ export function LocalSource({style,index,change}:{style:Style;index:number;chang
       return
     }
     const order=current.tracks.length?current.tracks.map(t=>t.identity??t.path):current.order
+    if(!desktop&&!add&&!current.tracks.length&&order?.length){
+      const available=new Map(incoming.map(t=>[t.identity,t]))
+      const matches=order.flatMap(k=>available.get(k)??[])
+      if(matches.length===order.length){
+        commit(matches);select(folder);tell('Przywrócono zapisaną kolejność.')
+        if(folder)show()
+        return
+      }
+      if(matches.length)skipped+=order.length-matches.length
+    }
     const next=add?mergeTracks(current.tracks,incoming):folder&&order?restoreOrder(incoming,order):incoming
     tell(skipped?'Pominięto niedostępne elementy ('+skipped+').':add&&next.length===current.tracks.length?'Wszystkie pliki są już w kolejce.':'')
     commit(next)
@@ -101,7 +111,7 @@ export function LocalSource({style,index,change}:{style:Style;index:number;chang
     <div className="local">
       <button className="source" disabled={busy} onClick={()=>tracks.length?show():pick(false)}>
         <ListMusic className="color"/><span><b>{tracks.length?tracks[0].name:'Wybierz muzykę'}</b>
-        <small>{tracks.length?(style.shuffle?'Losowo':'Kolejka')+' · '+tracks.length+' · edytuj': 'Jeden lub kilka plików'}</small></span><ChevronRight/></button>
+        <small>{tracks.length?(style.shuffle?'Losowo':'Kolejka')+' · '+tracks.length+' · edytuj':style.order?.length?'Wskaż ponownie · '+style.order.length+' plików':'Jeden lub kilka plików'}</small></span><ChevronRight/></button>
       {!tracks.length&&<button className="folder" disabled={busy} onClick={()=>folder()}><FolderOpen/>Folder</button>}
       {tracks.length>1&&<button aria-label={'Odtwarzanie losowe · '+style.name} title="Odtwarzanie losowe" className="random" aria-pressed={!!style.shuffle}
         onClick={()=>change({...style,shuffle:!style.shuffle})}><Shuffle/></button>}

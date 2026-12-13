@@ -1,9 +1,10 @@
+import {rateFor} from './tempo.ts'
 import {Rotation} from './queue.ts'
 import type {Style} from './schedule.ts'
 import {SpotifyDeck, type Bridge} from './spotify.ts'
 import { first, following, type Block, type Plan } from './schedule.ts'
 
-export type Media = {park?:()=>Promise<void>} & Pick<HTMLAudioElement,'currentTime'|'volume'|'duration'|'play'|'pause'|'onended'|'onerror'|'load'|'removeAttribute'>
+export type Media = {playbackRate?:number;preservesPitch?:boolean;park?:()=>Promise<void>} & Pick<HTMLAudioElement,'currentTime'|'volume'|'duration'|'play'|'pause'|'onended'|'onerror'|'load'|'removeAttribute'>
 class Deck {
   media:Media|null=null
   order:Rotation
@@ -65,7 +66,9 @@ export class Player {
   apply(plan:Plan,end:number){
     if(!Number.isFinite(end)||this.state==='switching'||this.state==='stopped')return
     this.queued=plan
-    this.plan={...this.plan,fade:plan.fade,fadeSeconds:plan.fadeSeconds}
+    const styles=this.plan.styles.map((s,i)=>({...s,tempo:plan.styles[i].tempo})) as Plan['styles']
+    this.plan={...this.plan,styles,fade:plan.fade,fadeSeconds:plan.fadeSeconds}
+    this.setRate()
     this.block={...this.block,end}
     this.tick()
     this.notify()
@@ -88,6 +91,15 @@ export class Player {
     this.decks[index].level=Math.max(0,Math.min(1,value))
     if(index===this.block.side)this.applyVolume(this.now)
     this.notify()
+  }
+
+  get rate(){return rateFor(this.style,this.style.tracks[this.deck.index])}
+
+  private setRate(){
+    const audio=this.deck.media
+    if(!audio||this.style.link||this.style.spotify)return
+    audio.preservesPitch=true
+    audio.playbackRate=this.rate
   }
 
   private applyVolume(now:number){
@@ -121,6 +133,7 @@ export class Player {
     try {
       const media=d.media??(link?this.online!(link):this.create(file.path))
       d.media=media
+      this.setRate()
       this.applyVolume(this.clock())
       media.onended=()=>{if(token===this.serial)this.next()}
       media.onerror=fail

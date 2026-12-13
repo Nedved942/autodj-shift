@@ -65,3 +65,40 @@ jobs:
         with:
           name: AutoDJ-Shift-HTML
           path: portable/index.html
+
+  upgrade:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[upgrade-test]')
+    needs: app
+    runs-on: windows-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          name: AutoDJ-Shift-Windows-x64
+          path: previous
+          github-token: ${{ github.token }}
+          run-id: 49088611960
+      - uses: actions/download-artifact@v5
+        with:
+          name: AutoDJ-Shift-Windows-x64
+          path: src-tauri/target/release/bundle/nsis
+      - name: Install 0.3.0 and upgrade in place
+        shell: powershell
+        run: |
+          $old = Get-ChildItem 'previous/*.exe' | Select-Object -First 1
+          if ((Get-FileHash $old.FullName).Hash -ne '705b9be48ec3563fd3aada40bcb9759a94868f8098a557588a3834ad777bfc94') {
+            throw 'Unexpected installer for 0.3.0'
+          }
+          $dir = Join-Path $env:RUNNER_TEMP ('autodj-upgrade-' + [guid]::NewGuid())
+          ./scripts/smoke-windows.ps1 -Folder $dir -InstallerDir 'previous'
+          $exe = Join-Path $dir 'autodj-shift.exe'
+          $before = (Get-FileHash $exe).Hash
+          Start-Sleep -Seconds 3
+          ./scripts/smoke-windows.ps1 -Folder $dir -ExpectedControl 'Profile'
+          if ($before -eq (Get-FileHash $exe).Hash) { throw 'Application binary was not replaced' }

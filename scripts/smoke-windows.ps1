@@ -1,9 +1,13 @@
 # Run only on a fresh Windows CI worker. Install into a unique test directory.
+param(
+    [string]$Folder = (Join-Path $env:RUNNER_TEMP ('autodj-test-' + [guid]::NewGuid())),
+    [string]$InstallerDir = 'src-tauri/target/release/bundle/nsis',
+    [string]$ExpectedControl = 'Uruchom automat'
+)
 $ErrorActionPreference = 'Stop'
 if ($env:GITHUB_ACTIONS -ne 'true') { throw 'Run this test in GitHub Actions.' }
-$installer = Get-ChildItem 'src-tauri/target/release/bundle/nsis/*.exe' | Select-Object -First 1
+$installer = Get-ChildItem (Join-Path $InstallerDir '*.exe') | Select-Object -First 1
 if (-not $installer) { throw 'Installer not found.' }
-$folder = Join-Path $env:RUNNER_TEMP ('autodj-test-' + [guid]::NewGuid())
 $process = Start-Process -FilePath $installer.FullName -ArgumentList "/S /D=$folder" -PassThru -Wait
 if ($process.ExitCode -ne 0) { throw "Installer exit code: $($process.ExitCode)" }
 $exe = Join-Path $folder 'autodj-shift.exe'
@@ -15,7 +19,7 @@ try {
     Add-Type -AssemblyName UIAutomationClient
     Add-Type -AssemblyName UIAutomationTypes
     $prop = [System.Windows.Automation.AutomationElement]::NameProperty
-    $condition = [System.Windows.Automation.PropertyCondition]::new($prop, 'Uruchom automat')
+    $condition = [System.Windows.Automation.PropertyCondition]::new($prop, $ExpectedControl)
     for ($i = 0; $i -lt 50; $i++) {
         Start-Sleep -Seconds 1
         $app.Refresh()
@@ -28,7 +32,7 @@ try {
             return
         }
     }
-    throw "Start button not found. Window: $($app.MainWindowTitle)"
+    throw "Control $ExpectedControl not found. Window: $($app.MainWindowTitle)"
 } finally {
     if (-not $app.HasExited) { Stop-Process -Id $app.Id }
 }

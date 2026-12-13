@@ -1,3 +1,9 @@
+import {TempoPanel} from './TempoPanel.tsx'
+import {tempoLabel} from './tempo.ts'
+import {Profiles} from './Profiles.tsx'
+import {Settings} from './Settings.tsx'
+import {preferences} from './preferences.ts'
+import {Gauge,Library,Settings as Gear} from 'lucide-react'
 import {LocalSource} from './LocalSource.tsx'
 import {SetPicker} from './SetPicker.tsx'
 import {WidgetMedia} from './widget.ts'
@@ -51,6 +57,7 @@ function Timeline({rows,plan,player}:{rows:Block[];plan:Plan;player?:Player}){
 }
 
 function StyleCard({style,index,change,editing,starts,choose}:{starts:boolean;choose:()=>void;editing:boolean;style:Style;index:number;change:(s:Style)=>void}){
+  const [tempo,openTempo]=useState(false)
   const [picker,pickSet]=useState(false)
   const [message,setMessage]=useState('')
   return <article className="card" data-i={index}>
@@ -60,8 +67,14 @@ function StyleCard({style,index,change,editing,starts,choose}:{starts:boolean;ch
         {starts?<Check/>:<Play/>}{starts?'Gra pierwszy':'Zacznij tutaj'}
       </button>}
     </div>
-    <label className="title"><input value={style.name} maxLength={24} aria-label={'Nazwa stylu '+(index+1)}
+    <div className="flex name-tempo"><label className="title"><input value={style.name} maxLength={24} aria-label={'Nazwa stylu '+(index+1)}
       onChange={e=>change({...style,name:e.target.value})} onFocus={e=>e.target.select()}/><PenLine size={15}/></label>
+      {!style.spotify&&!style.link&&<button className="speed-button" aria-label={'Tempo · '+style.name} onClick={()=>openTempo(true)}>
+        <Gauge/>{tempoLabel(style)}</button>}
+    </div>
+    {tempo&&<Modal label={'Tempo · '+style.name} close={()=>openTempo(false)}>
+      <TempoPanel style={style} close={()=>openTempo(false)} save={tempo=>{change({...style,tempo});openTempo(false)}}/>
+    </Modal>}
     <div className="switch types">
       <button disabled={editing} aria-pressed={!style.spotify&&!style.link} onClick={()=>{setMessage('');change({...style,spotify:false,link:undefined})}}>Pliki lokalne</button>
       {desktop&&<button disabled={editing} aria-pressed={!!style.spotify} onClick={()=>{setMessage('');change({...style,spotify:true,link:undefined,set:false})}}>Spotify Desktop · beta</button>}
@@ -96,6 +109,10 @@ function StyleCard({style,index,change,editing,starts,choose}:{starts:boolean;ch
 type SetupProps={initial:Plan;player?:Player;close?:()=>void;accept:(p:Plan,end:number)=>void}
 function Setup({initial,player,close,accept}:SetupProps){
   const [form,set]=useState(initial)
+  const [panel,setPanel]=useState<'profiles'|'settings'|null>(null)
+  const [current,setCurrent]=useState('')
+  const [revision,refresh]=useState(0)
+  const dismiss=()=>setPanel(null)
   const [err,error]=useState('')
   const [manual,setManual]=useState<string>()
   const [opened]=useState(player?.block.index)
@@ -120,7 +137,22 @@ function Setup({initial,player,close,accept}:SetupProps){
       onChange={e=>{const times=[...form.times];times[i]=e.target.value;change({times})}}/>
   }
   const next=first(form,now).from
-  return <div className={'setup stack '+form.mode}>
+  return <>
+    {!player&&<Header status="Przed startem">
+      <button aria-label="Profile" onClick={()=>setPanel('profiles')}><Library/>Profile{current&&<span className="clip profile-tag" title={current}>{current}</span>}</button>
+      <button aria-label="Ustawienia" onClick={()=>setPanel('settings')}><Gear/><span>Ustawienia</span></button>
+    </Header>}
+    {panel==='profiles'&&<Modal label="Profile imprez" close={dismiss}>
+      <Profiles plan={form} current={current} saved={setCurrent} close={dismiss}
+        load={(plan,name)=>{set(plan);setCurrent(name);error('');refresh(n=>n+1);dismiss()}}/>
+    </Modal>}
+    {panel==='settings'&&<Modal label="Ustawienia" close={dismiss}>
+      <Settings plan={form} close={dismiss} save={(fade,seconds)=>{
+        if(fade!==undefined)change({fade,fadeSeconds:seconds})
+        refresh(n=>n+1);dismiss()
+      }}/>
+    </Modal>}
+  <div className={'setup stack '+form.mode}>
     <div className="row lead"><div><h1>{player?'Edytuj plan':'Zaplanuj imprezę'}</h1>
       <p>{player?'Czas zmieni się po zatwierdzeniu. Piosenka dogra do końca.':'Wybierz muzykę i ustal, jak często zmieniać styl.'}</p></div>
       <div className="fade-controls flex">
@@ -129,7 +161,7 @@ function Setup({initial,player,close,accept}:SetupProps){
         onChange={e=>change({fadeSeconds:Number(e.target.value)})}/><output>{form.fadeSeconds??3} s</output></label>}
       </div>
     </div>
-    <div className="cards">{form.styles.map((style,i)=><StyleCard key={i} starts={i===sideAt(form,0)} choose={()=>change({startSide:i===1?1:0})} editing={!!player} style={style} index={i} change={item=>{
+    <div className="cards">{form.styles.map((style,i)=><StyleCard key={revision+"-"+i} starts={i===sideAt(form,0)} choose={()=>change({startSide:i===1?1:0})} editing={!!player} style={style} index={i} change={item=>{
       if(b?.side===i&&form.styles[i].minutes!==item.minutes)setManual(undefined)
       const styles:Plan['styles']=[...form.styles];styles[i]=item;change({styles})
     }}/>)}</div>
@@ -161,7 +193,7 @@ function Setup({initial,player,close,accept}:SetupProps){
       <div className="flex">{close&&<button onClick={close}>Anuluj</button>}
       <button className="primary" onClick={submit}>{player?<><Check/>Wprowadź zmiany</>:<><Play fill="currentColor"/>Uruchom automat</>}</button></div>
     </div>
-  </div>
+  </div></>
 }
 
 function boundaryHint(now:number,end:number,set:boolean){
@@ -202,7 +234,8 @@ function Deck({p,i}:{p:Player;i:number}){
     <div className="flex"><div className="disc"/><div className="grow">
       <div className="tag">{p.block.side===i?'Aktywny styl':'W kolejce'}</div><h2>{style.name}</h2>
       <p className="clip">{style.spotify?p.spotify?.title||'Spotify Desktop':style.link?.name||style.tracks[deck.index].name}</p></div></div>
-    <progress max={total||1} value={current}/><div className="row"><time>{duration(current)}</time><time>{total?duration(total):'—'}</time></div>
+    <progress max={total||1} value={current}/><div className="row"><time>{duration(current)}</time>
+      {tempoLabel(style)!=='Tempo'&&<small>{tempoLabel(style,style.tracks[deck.index])}</small>}<time>{total?duration(total):'—'}</time></div>
     {!style.spotify&&(!style.link||provider(style.link.url)==='SoundCloud')&&
       <label className="level">Głośność<input aria-label={'Głośność · '+style.name} type="range" min={0} max={100} value={Math.round(deck.level*100)}
         onChange={e=>p.setLevel(i,Number(e.target.value)/100)}/><output>{Math.round(deck.level*100)}%</output></label>}
@@ -210,14 +243,15 @@ function Deck({p,i}:{p:Player;i:number}){
 }
 
 function Live({p,stop}:{p:Player;stop:()=>void}){
-  const [studio,view]=useState(false),[expanded,expand]=useState(false)
+  const [studio,view]=useState(false),[expanded,expand]=useState(()=>preferences().expanded)
   const [changing,changeTime]=useState(false)
   const [editing,edit]=useState(false),[confirm,ask]=useState(false)
   const b=p.block,i=b.side,style=p.style,audio=style.spotify?p.spotify:p.deck.media
   const nextPlan=p.queued??p.plan
   const rows=preview(nextPlan,b)
   const scheduled=p.state==='scheduled', paused=p.state==='paused',failed=p.state==='error'
-  const remaining=audio&&Number.isFinite(audio.duration)?audio.duration-audio.currentTime:NaN
+  const remaining=audio&&Number.isFinite(audio.duration)?(audio.duration-audio.currentTime)/p.rate:NaN
+  const tempo=tempoLabel(style,style.tracks[p.deck.index])
   const count=scheduled?(b.from-p.now)/1000:p.waiting?remaining:(b.end-p.now)/1000
   const title=scheduled?'Do startu':p.waiting?'Do końca utworu':Number.isFinite(b.end)?'Do zmiany':'Ostatni blok'
   const info=p.waiting?'Czekam na koniec utworu'+(Number.isFinite(remaining)?' · ok. '+clock(p.now+remaining*1000):''):
@@ -236,7 +270,7 @@ function Live({p,stop}:{p:Player;stop:()=>void}){
           <div className="tag"><AudioLines/>{scheduled?'Pierwszy styl':failed?'Problem z odtwarzaniem':p.loading?'Ładowanie seta':paused?'Pauza':'Teraz gra'}</div>
           <h1 className="clip" title={style.name} style={{fontSize:style.name.length>9?'clamp(34px,4.6vw,65px)':undefined}}>{style.name}</h1>
           <div className="flex track"><ListMusic/><div className="grow"><b className="clip">{style.spotify?p.spotify?.title||'Spotify Desktop':style.link?.name||style.tracks[p.deck.index].name}</b>
-          <small>{style.link?provider(style.link.url):style.spotify?'Spotify Desktop':(style.shuffle?'Losowo · ':'')+(style.set?'Set ':'Utwór ')+p.deck.order.position+' z '+style.tracks.length} · {duration(audio?.currentTime||0)} / {duration(audio?.duration??NaN)}</small></div></div>
+          <small>{style.link?provider(style.link.url):style.spotify?'Spotify Desktop':(style.shuffle?'Losowo · ':'')+(style.set?'Set ':'Utwór ')+p.deck.order.position+' z '+style.tracks.length} · {duration(audio?.currentTime||0)} / {duration(audio?.duration??NaN)}{tempo!=='Tempo'&&' · '+tempo}</small></div></div>
         </div><div className="dial"><svg viewBox="0 0 220 220"><circle r="102" cx="110" cy="110" stroke="#282938"/><circle r="102" cx="110" cy="110" stroke="var(--accent)" strokeLinecap="round" pathLength={100} strokeDasharray={percent+' 100'}/></svg>{counter}</div></section>
         <section className="row upcoming" data-i={1-i}><div className="flex grow"><time>{clock(b.end)}</time><div className="grow"><div className="tag">Następnie</div><h2 className="clip">{rows.length>1?nextStyle.name:'Koniec planu · gramy dalej'}</h2></div></div><div className="hint"><Info/>{rows.length>1?info:'Do zatrzymania automatu'}</div></section>
         {expanded&&<section className="panel stack timeline"><div className="row"><h3>Oś czasu</h3><small>{b.from-b.planned>=1000?'Plan '+clock(b.planned)+' · start '+clock(b.from):'Planowane godziny'}</small></div>
@@ -266,9 +300,9 @@ function Live({p,stop}:{p:Player;stop:()=>void}){
   </>
 }
 
-function Header({children,status}:{children?:ReactNode;status:string}){
+function Header({children,status}:{children:ReactNode;status:string}){
   return <header><img src={logo} alt="AutoDJ Shift"/><span className="status"><i className="dot"/>{status}</span>
-    <div className="flex">{children??<small>v0.3.0 · {desktop?'Windows':'Przeglądarka'}</small>}</div></header>
+    <div className="flex">{children}</div></header>
 }
 function App(){
   const [plan,setPlan]=useState(readPlan)
@@ -302,7 +336,7 @@ function App(){
   }
   return <main>
     {player?<Live p={player} stop={async()=>{await player.stop();const final=player.queued??player.plan;releaseUnused(final);setPlan(final);setPlayer(null)}}/>:
-      <><Header status="Przed startem"/><Setup initial={plan} accept={start}/>
+      <><Setup initial={plan} accept={start}/>
       {!desktop&&<p className="foot">Wersja przeglądarkowa · Po ponownym otwarciu wczytaj zapisany folder lub wybierz pliki.</p>}</>}
     {warning&&<p className="warning" role="alert">{warning}</p>}
   </main>
