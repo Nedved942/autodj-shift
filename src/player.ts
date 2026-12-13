@@ -1,9 +1,16 @@
+import {Rotation} from './queue.ts'
+import type {Style} from './schedule.ts'
 import {SpotifyDeck, type Bridge} from './spotify.ts'
 import { first, following, type Block, type Plan } from './schedule.ts'
 
 export type Media = {park?:()=>Promise<void>} & Pick<HTMLAudioElement,'currentTime'|'volume'|'duration'|'play'|'pause'|'onended'|'onerror'|'load'|'removeAttribute'>
-type Deck = { index:number; media: Media | null }
-const empty = ():Deck => ({ index:0, media:null })
+class Deck {
+  media:Media|null=null
+  order:Rotation
+  level=1
+  constructor(style:Style){this.order=new Rotation(style)}
+  get index(){return this.order.index}
+}
 const destroy = (d: Deck) => {
   const a=d.media
   d.media=null
@@ -19,7 +26,7 @@ export class Player {
   plan: Plan
   queued: Plan | null = null
   block: Block
-  decks = [empty(),empty()]
+  decks:Deck[]
   state: 'scheduled'|'playing'|'paused'|'error'|'switching'|'stopped'='scheduled'
   error=''
   loading=false
@@ -34,6 +41,7 @@ export class Player {
 
   constructor(plan: Plan,create: (path:string)=>Media,notify:()=>void,clock:()=>number=Date.now,bridge?:Bridge,online?:Player['online']) {
     this.online=online
+    this.decks=plan.styles.map(s=>new Deck(s))
     this.plan=plan
     this.clock=clock
     this.create=create
@@ -57,6 +65,7 @@ export class Player {
   apply(plan:Plan,end:number){
     if(!Number.isFinite(end)||this.state==='switching'||this.state==='stopped')return
     this.queued=plan
+    this.plan={...this.plan,fade:plan.fade,fadeSeconds:plan.fadeSeconds}
     this.block={...this.block,end}
     this.tick()
     this.notify()
@@ -71,10 +80,23 @@ export class Player {
     if(this.state!=='playing')return
     if(this.style.spotify){this.spotify?.poll();return}
     if(this.style.set && now>=this.block.end){this.rotate();return}
+    this.applyVolume(now)
+  }
+
+  setLevel(index:number,value:number){
+    if(!Number.isFinite(value))return
+    this.decks[index].level=Math.max(0,Math.min(1,value))
+    if(index===this.block.side)this.applyVolume(this.now)
+    this.notify()
+  }
+
+  private applyVolume(now:number){
     const audio=this.deck.media
-    if(audio && this.plan.fade && this.style.set){
-      audio.volume=Math.max(0,Math.min(1,(now-this.fadeStart)/1000,(this.block.end-now)/1000))
-    }
+    if(!audio)return
+    const ms=(this.plan.fadeSeconds??3)*1000
+    const gain=this.plan.fade&&this.style.set?
+      Math.max(0,Math.min(1,(now-this.fadeStart)/ms,(this.block.end-now)/ms)):1
+    audio.volume=this.deck.level*gain
   }
 
   private play(){
@@ -99,7 +121,7 @@ export class Player {
     try {
       const media=d.media??(link?this.online!(link):this.create(file.path))
       d.media=media
-      media.volume=this.style.set && this.plan.fade ? 0 : 1
+      this.applyVolume(this.clock())
       media.onended=()=>{if(token===this.serial)this.next()}
       media.onerror=fail
       media.play().then(()=>{
@@ -116,7 +138,7 @@ export class Player {
     const d=this.deck
     this.serial++
     destroy(d)
-    d.index=this.style.link?0:(d.index+1)%this.style.tracks.length
+    if(!this.style.link)d.order.advance()
     if(this.clock()>=this.block.end) this.rotate()
     else this.play()
   }
@@ -157,10 +179,16 @@ export class Player {
       const nextPlan=this.queued
       for(const [i,style] of this.plan.styles.entries()){
         const next=nextPlan.styles[i]
-        if(style.link?.url!==next.link?.url || style.set!==next.set || style.tracks.length!==next.tracks.length ||
-           style.tracks.some((track,k)=>track.path!==next.tracks[k].path)){
-          destroy(this.decks[i])
-          this.decks[i]=empty()
+        const deck=this.decks[i]
+        const changed=style.link?.url!==next.link?.url||style.set!==next.set
+        const local=!style.link&&!style.spotify
+        const reordered=local&&(style.shuffle!==next.shuffle||style.tracks.length!==next.tracks.length||
+          style.tracks.some((track,k)=>track.path!==next.tracks[k].path))
+        if(changed||reordered){
+          const keep=!changed&&deck.media&&style.set?
+            next.tracks.findIndex(t=>t.path===style.tracks[deck.index]?.path):-1
+          if(keep<0)destroy(deck)
+          deck.order=new Rotation(next,keep)
         }
       }
       this.plan=nextPlan

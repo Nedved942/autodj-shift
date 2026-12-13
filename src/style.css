@@ -173,3 +173,42 @@ progress::-webkit-progress-value{background:var(--tone)}
  .setup .types{margin-bottom:7px}.setup .source{padding-block:8px}
 }
 @media(max-width:1100px){.types button{padding-inline:7px}.transport{gap:6px}.transport button{padding-inline:9px}}
+.style-head{height:20px;align-items:center;margin-bottom:3px}
+.first-style{position:relative;min-height:28px;padding:4px 10px;gap:6px;border-radius:20px;font-size:12px;background:#131623;color:#c1c9de}
+.first-style svg{width:14px;height:14px}
+.first-style[aria-pressed=true],.random[aria-pressed=true]{color:var(--tone);background:#10141e;border-color:var(--accent)}
+.local{display:flex;gap:8px;align-items:stretch}
+.local .source{min-width:0;flex:1}
+.folder,.random{background:#10131dd9;gap:7px;font-size:13px;padding:9px 13px}
+.folder svg{color:var(--tone)}
+.fade-slider,.level{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+.fade-controls{flex-wrap:wrap}
+.fade-slider output,.level output{color:var(--fg);font:600 14px var(--mono);white-space:nowrap;min-width:32px}
+input[type=range]{padding:0;min-height:24px;width:110px;accent-color:var(--cyan);cursor:pointer}
+.level{margin-top:12px}
+.level input{flex:1;accent-color:var(--accent)}
+.level output{min-width:40px;text-align:right}
+.queue{width:min(664px,95vw)}
+.queue .ordering{margin:18px 0 8px}
+.queue .ordering button,.queue-actions button{font-size:13px;min-height:36px;padding:8px 12px}
+.queue .files{max-height:40vh;margin:16px 0}
+.queue .files li{display:flex;gap:8px;align-items:center;cursor:grab}
+.queue .files li.drop{background:var(--tint);box-shadow:inset 0 2px var(--accent)}
+.queue .files li>svg{color:var(--muted);width:15px}
+.queue .files small{font-family:var(--mono);min-width:20px}
+.queue .files button{padding:7px;min-height:32px}
+.queue .files button svg{width:16px;height:16px}
+.queue-actions{justify-content:flex-start}
+.queue-actions .primary{margin-left:auto}
+.defaults{margin-top:10px}
+.defaults small{flex:1;min-width:0}
+.defaults button{max-width:85%;color:var(--tone);padding:4px 8px;font-size:12px;min-height:29px}
+.defaults svg{width:15px;height:15px}
+.folder-status{display:block;color:var(--tone);margin-top:8px}
+@media(max-width:1100px){
+  .local .source{padding:9px;gap:7px}.folder,.random{padding:6px 9px}
+}
+@media(max-width:570px){
+  .queue .files li{gap:4px}.queue .files button{padding:5px}
+  .queue .files li>svg{display:none}.queue .files small{min-width:14px}
+}

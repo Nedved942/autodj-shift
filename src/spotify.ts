@@ -27,17 +27,23 @@ export class SpotifyDeck {
   private fail:(message:string)=>void
   private due:()=>boolean
   private active=false
+  private nextRequested=false
   constructor(bridge:Bridge,now:()=>number,due:()=>boolean,end:()=>void,fail:(message:string)=>void) {
     this.bridge=bridge;this.now=now;this.due=due;this.end=end;this.fail=fail
   }
   play(){this.active=true;this.grace=this.now()+5000;this.issue('play')}
   pause(){
     this.active=false
+    this.nextRequested=false
     const id=++this.generation
     this.busy=false
     return this.bridge('pause').catch(()=>{if(id===this.generation)this.fail('Sprawdź, czy Spotify jest wstrzymane.')})
   }
-  next(){if(this.active&&!this.busy)this.issue('next')}
+  next(){
+    if(!this.active)return
+    if(this.busy)this.nextRequested=true
+    else this.issue('next')
+  }
   poll(){if(this.active&&!this.busy&&this.now()-this.lastRead>=(this.due()?220:650))this.issue('read')}
   private async issue(action:'play'|'next'|'read'){
     const id=++this.generation
@@ -47,10 +53,15 @@ export class SpotifyDeck {
       const data=await this.bridge(action)
       if(id!==this.generation)return
       const [status,title,position,duration]=data
-      const changed=this.title&&title&&this.title!==title
+      // A repeated title is only a boundary if the reported position
+      // actually wrapped from the last seconds back to the beginning.
+      const wrapped=this.duration>10 && this.currentTime>=this.duration-2 &&
+        position<=2 && duration>0 && status==='playing'
+      const changed=(this.title&&title&&this.title!==title)||wrapped
       const ended=status==='stopped'||(status==='paused'&&this.duration>0&&this.currentTime>=this.duration-1)
       if(action!=='play'&&this.due()&&(changed||ended)){
         this.active=false
+        this.nextRequested=false
         await this.bridge(changed?'park':'pause')
         if(id===this.generation){this.title=title;this.currentTime=0;this.end()}
         return
@@ -66,8 +77,17 @@ export class SpotifyDeck {
     }catch(error){
       if(id!==this.generation)return
       this.active=false
+      this.nextRequested=false
       this.fail(String(error instanceof Error?error.message:error))
       void this.bridge('pause').catch(()=>{})
-    }finally{if(id===this.generation)this.busy=false}
+    }finally{
+      if(id===this.generation){
+        this.busy=false
+        if(this.active&&this.nextRequested){
+          this.nextRequested=false
+          void this.issue('next')
+        }
+      }
+    }
   }
 }

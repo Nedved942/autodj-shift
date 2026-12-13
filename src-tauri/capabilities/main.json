@@ -2,5 +2,5 @@
   "identifier": "main",
   "description": "Allow the local window to select audio files",
   "windows": ["main"],
-  "permissions": ["core:default", "dialog:allow-open"]
+  "permissions": ["core:default", "dialog:allow-open", "fs:allow-read-dir"]
 }

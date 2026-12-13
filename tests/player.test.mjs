@@ -192,3 +192,127 @@ test('online rotation waits for confirmation and ignores late responses after st
     assert.equal(p.state,stop?'stopped':'playing')
   }
 })
+
+import {Rotation,sorted,move,mergeTracks,isAudio} from '../src/queue.ts'
+import {SpotifyDeck} from '../src/spotify.ts'
+
+test('folder entries, numerical sorting, manual order and appending without duplicates',()=>{
+  const files=['10. Życie.mp3','2. Cisza.WAV','okładka.png','2.mp3.bak','mix.FLAC']
+    .filter(isAudio).map(name=>({name,path:name}))
+  const tracks=sorted(files)
+  assert.deepEqual(tracks.map(t=>t.name),['2. Cisza.WAV','10. Życie.mp3','mix.FLAC'])
+  assert.deepEqual(move(tracks,2,0),[tracks[2],tracks[0],tracks[1]])
+  assert.equal(mergeTracks(tracks,files).length,3)
+  assert.equal(tracks[0].name,'2. Cisza.WAV')
+})
+
+test('shuffle covers every entry once and never repeats across rounds',()=>{
+  for(const size of [1,2,3,17,100]){
+    const queue=new Rotation({shuffle:true,tracks:Array(size)})
+    let prev=-1
+    for(let i=0;i<100;i++){
+      const heard=new Set()
+      for(let j=0;j<size;j++){
+        assert.equal(queue.position,j+1)
+        if(size>1)assert.notEqual(queue.index,prev)
+        heard.add(queue.index)
+        prev=queue.index
+        queue.advance()
+      }
+      assert.equal(heard.size,size)
+    }
+  }
+})
+
+test('second style can start all three modes without swapping tracks or durations',()=>{
+  for(const mode of ['blocks','fixed','hybrid']){
+    const cfg=plan(mode,10,20)
+    cfg.startSide=1
+    const {p,at}=scenario(cfg)
+    assert.equal(p.deck.media.path,'1X')
+    assert.deepEqual(preview(cfg,p.block,4).map(b=>b.side),[1,0,1,0])
+    at(20)
+    assert.equal(p.deck.media.path,'0X')
+    if(mode!=='fixed')assert.equal(p.block.end,start+30*minute)
+  }
+  const cfg=plan('hybrid',10,20)
+  cfg.firstChange='22:06'
+  cfg.startSide=1
+  const {p,at}=scenario(cfg)
+  assert.equal(p.block.side,1)
+  at(6)
+  assert.equal(p.block.end,start+16*minute)
+})
+
+test('two shuffled styles keep separate rounds through pauses and style changes',()=>{
+  const cfg=plan('blocks',10,10)
+  cfg.styles.forEach(s=>s.shuffle=true)
+  const {p,at}=scenario(cfg)
+  const a=p.deck.media.path
+  at(10);p.deck.media.onended()
+  const b=p.deck.media
+  p.pause();p.resume();assert.equal(p.deck.media,b)
+  at(20);assert.notEqual(p.deck.media.path,a)
+  at(30);p.deck.media.onended()
+  assert.equal(p.deck.media,b)
+  p.next();assert.notEqual(p.deck.media.path,b.path)
+})
+
+test('saved set survives live reordering and changing shuffle',()=>{
+  const cfg=plan('blocks',10,20)
+  cfg.startSide=1
+  const {p,at}=scenario(cfg)
+  const set=p.deck.media
+  set.currentTime=345
+  const draft=structuredClone(cfg)
+  draft.styles[1].tracks.reverse()
+  draft.styles[1].shuffle=true
+  p.apply(draft,p.block.end)
+  at(20);at(30);p.deck.media.onended()
+  assert.equal(p.deck.media,set)
+  assert.equal(p.deck.index,1)
+  assert.equal(p.deck.media.currentTime,345)
+})
+
+test('set fade and Studio level use separate gains, without changing block boundaries',()=>{
+  for(const seconds of [1,3,8]){
+    const cfg=plan('blocks',10,20)
+    cfg.startSide=1;cfg.fade=true;cfg.fadeSeconds=seconds
+    const {p,at}=scenario(cfg)
+    const media=p.deck.media
+    p.setLevel(1,.7)
+    assert.equal(media.volume,0)
+    at(seconds/120);assert.equal(media.volume,.35)
+    at(1);assert.equal(media.volume,.7)
+    at(20-seconds/120);assert.equal(media.volume,.35)
+    at(20);assert.equal(p.block.side,0);assert.equal(p.deck.media.volume,1)
+  }
+})
+
+test('Spotify detects a repeated title at a reported wrap and parks before the other style',async()=>{
+  let t=start
+  const calls=[]
+  const cfg=plan('blocks',1,5);cfg.styles[0].spotify=true
+  const p=new Player(cfg,()=>({play:async()=>{},pause(){}}),()=>{},()=>t,async action=>{
+    calls.push(action)
+    return ['playing','same title',t===start?179:1,180]
+  })
+  p.tick();await new Promise(r=>setImmediate(r))
+  t+=minute;p.tick();await new Promise(r=>setImmediate(r))
+  assert.equal(calls.at(-1),'park')
+  assert.equal(p.block.side,1)
+})
+
+test('Spotify queues a skip while a status request is pending',async()=>{
+  let complete
+  const calls=[]
+  const deck=new SpotifyDeck(action=>{
+    calls.push(action)
+    return new Promise(resolve=>{complete=resolve})
+  },()=>0,()=>false,()=>{},assert.fail)
+  deck.play();deck.next();deck.next()
+  complete(['playing','test',10,100])
+  await Promise.resolve()
+  assert.deepEqual(calls,['play','next'])
+  complete(['playing','next',0,120])
+})

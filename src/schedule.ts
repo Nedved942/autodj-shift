@@ -1,11 +1,13 @@
 import {embed,type SavedSet} from './links.ts'
-export type Track = { name: string; path: string }
-export type Style = { spotify?: boolean; link?:SavedSet; name: string; minutes: number; set: boolean; tracks: Track[] }
+export type Track = { name: string; path: string; relative?:string; identity?:string }
+export type Style = { order?:string[]; shuffle?:boolean; spotify?: boolean; link?:SavedSet; name: string; minutes: number; set: boolean; tracks: Track[] }
 export type Plan = {
   styles: [Style, Style]
   mode: 'blocks' | 'fixed' | 'hybrid'
   times: string[]
   firstChange?:string
+  startSide?:0|1
+  fadeSeconds?:number
   fade: boolean
 }
 export type Block = { index: number; side: number; planned: number; from: number; end: number }
@@ -58,8 +60,10 @@ export function first(plan: Plan, now: number): Block {
   return block(plan,0,start,Math.max(start,now))
 }
 
+export const sideAt=(plan:Plan,index:number)=>(index+(plan.startSide===1?1:0))%2
+
 function block(plan: Plan,index: number, planned: number, actual: number): Block {
-  const side = index%2
+  const side = sideAt(plan,index)
   let end = (plan.mode === 'blocks' ? actual : planned) + plan.styles[side].minutes * minute
   if (plan.mode === 'fixed') {
     end = index+1 < plan.times.length ? localTime(plan.times[index+1],planned) : Infinity
