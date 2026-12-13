@@ -6,7 +6,7 @@
 
 AutoDJ Shift automatycznie zmienia dwa style muzyczne na jednej sali. Piosenki wybrzmiewają do końca, a długie sety wracają w miejscu pauzy.
 
-**0.3.0 · wydanie testowe** dla Windows x64 i przeglądarki. Dla obu stylów można wybrać pliki lokalne lub set z linku (SoundCloud i Mixcloud w wersji beta). Na Windows jeden styl może korzystać ze Spotify Desktop w wersji beta. Ustawienia są lokalne. Aplikacja nie wymaga konta AutoDJ Shift.
+**0.4.0 · wydanie testowe** dla Windows x64 i przeglądarki. Dla obu stylów można wybrać pliki lokalne lub set z linku (SoundCloud i Mixcloud w wersji beta). Na Windows jeden styl może korzystać ze Spotify Desktop w wersji beta. Ustawienia są lokalne. Aplikacja nie wymaga konta AutoDJ Shift.
 
 [Plan rozwoju](ROADMAP.md) · [Identyfikacja wizualna](BRAND.md) · [Praca z kodem](AGENTS.md)
 
@@ -15,6 +15,8 @@ AutoDJ Shift automatycznie zmienia dwa style muzyczne na jednej sali. Piosenki w
 1. Otwórz [kompilacje Windows](https://github.com/Nedved942/autodj-shift/actions/workflows/windows.yml) i wybierz ostatnie udane zadanie z gałęzi `main`. Do pobierania z GitHub Actions zaloguj się na GitHubie.
 2. W sekcji **Artifacts** pobierz **AutoDJ-Shift-Windows-x64**. Rozpakuj ZIP i uruchom plik kończący się na `-setup.exe`.
 3. Otwórz AutoDJ Shift z menu Start. Program korzysta z WebView2. Jeśli go brakuje, instalator może potrzebować internetu. Instalator testowy jest niepodpisany.
+
+**Aktualizacja z 0.3.0** · Zamknij aplikację i uruchom nowy instalator z tego samego konta Windows. Pozostaw dotychczasowy folder instalacji. Nie usuwaj danych aplikacji. Po aktualizacji sprawdź plan i dostęp do katalogów z muzyką. Aktualizacje w tej wersji są ręczne.
 
 Możesz również pobrać **AutoDJ-Shift-HTML** i otworzyć rozpakowany plik HTML w Edge lub Chrome. W tej wersji działają lokalne pliki audio i opcja „Set z linku”. Po odświeżeniu wczytaj zapisany folder lub wybierz pliki ponownie. Zachowaj plik HTML w tym samym miejscu, bo po zmianie adresu przeglądarka może nie widzieć poprzednich ustawień. Nie zamykaj karty podczas imprezy.
 
@@ -34,12 +36,26 @@ W trybach godzinowych pierwsza godzina oznacza jej najbliższe wystąpienie. Je�
 
 **Przykład** · Jest 21:53. W trybie hybrydowym wybierasz „Graj od razu”, pierwszą zmianę o 22:00 i bloki po 20 minut. Bachata rusza po kliknięciu „Uruchom automat”. Piosenka kończy się o 22:02. Set zouka gra przez 18 minut do 22:20. Bachata wraca do 22:40 lub do końca ostatniej piosenki. Przy kolejnym powrocie set wznowi się od 18:00 nagrania.
 
+## Profile i ustawienia
+
+- Wybierz **Profile**, podaj nazwę, np. „Piątek · Bachata i Zouk”, i kliknij **Zapisz profil**. Możesz zapisać nawet sam harmonogram. Przed kolejną imprezą kliknij **Wczytaj** obok nazwy. Sprawdź godzinę startu i wybierz **Uruchom automat**.
+- Profil obejmuje oba style, kolejność i losowanie, tempo, źródła, linki, przejścia, harmonogram i styl startowy. Windows zachowuje ścieżki do nagrań. Zmiana nazwy lub lokalizacji pliku może wymagać ponownego wyboru muzyki. W HTML po odświeżeniu wskaż te same pliki w ten sam sposób. Jeśli program rozpozna wszystkie nagrania, przywróci ich kolejność i BPM.
+- Profil jest zapisaną konfiguracją. Wczytanie go zaczyna nową sesję od początku. Zmiany w Live trafiają do ostatniego planu. Aby zaktualizować profil po imprezie, zatrzymaj automat i zapisz plan pod tą samą nazwą. Program zapyta o nadpisanie. Usunięcie profilu zachowuje pliki na dysku.
+- W **Ustawieniach** wybierzesz, czy program ma przywracać ostatnio uruchomiony plan i rozwijać oś czasu w Live. Ustawisz też domyślne foldery obu kart oraz czas wyciszenia. Domyślne minuty dotyczą nowych planów tworzonych przez **Profile → Nowa impreza**. Zmiana domyślnego przejścia aktualizuje również obecny formularz.
+
+## Tempo i BPM
+
+1. Wskaż lokalne nagrania i kliknij **Tempo** na wybranej karcie. **Zmiana procentowa** zmienia szybkość całej kolejki w zakresie od −20% do +20% z korekcją wysokości dźwięku. Dla długiego seta ze zmiennym rytmem użyj tego trybu.
+2. Aby dopasować różne utwory do wspólnego tempa, wybierz **Docelowe BPM**. Podaj cel, kliknij **Zmierz brakujące BPM** albo wpisz oryginalne tempo obok każdego pliku. Pomiar odbywa się lokalnie i może się mylić. Sprawdź wynik i w razie potrzeby go popraw. Automatyczna analiza obejmuje nagrania od 8 sekund do 12 minut, do 100 MiB, i wykorzystuje fragment do 60 sekund.
+3. Dla celu 120 BPM nagranie 112 BPM przyspieszy o około 7,1%, a nagranie 128 BPM zwolni o około 6,3%. Brak BPM lub wymagana zmiana ponad ±20% oznacza odtwarzanie w oryginalnym tempie. Zmiana prędkości nie modyfikuje plików na dysku. Spotify Desktop i sety z linków zachowują własne tempo.
+4. Kliknij **Zastosuj tempo**. W Live wybierz **Edytuj plan**, ustaw tempo i zatwierdź cały formularz przez **Wprowadź zmiany**. Prędkość zmieni się bez restartu utworu. Czas na pasku nagrania pokazuje pozycję w pliku, a licznik oczekiwania na koniec uwzględnia prędkość odtwarzania.
+
 ## Pliki i foldery
 
 - Kliknij nazwę wczytanego pliku, aby otworzyć kolejkę. Przeciągnij utwór, przesuń go strzałkami lub kliknij **Sortuj A–Z**. **Dodaj pliki** uzupełnia kolejkę, a **Zmień pliki** i **Zmień folder** zastępują jej zawartość. Usunięcie pozycji z kolejki pozostawia plik na dysku.
 - Włącz **Odtwarzanie losowe** osobno w każdej kolejce lub użyj przycisku z dwiema skrzyżowanymi strzałkami na karcie. Każda pozycja zagra raz w rundzie. Przy co najmniej dwóch pozycjach kolejna runda zaczyna się innym utworem niż ten, który zamknął poprzednią. Wyłączenie losowania przywraca ręcznie ułożoną listę.
 - **Folder** wczytuje również podfoldery. Aplikacja wybiera pliki MP3, WAV, OGG, M4A, AAC, FLAC, Opus i WebM. Odtworzenie konkretnego pliku zależy od kodeków dostępnych na urządzeniu.
-- Po wskazaniu folderu użyj **Ustaw jako domyślny**. Każdy styl ma własny folder. Ten wybór zapisuje się od razu, niezależnie od zatwierdzenia harmonogramu. **Wczytaj domyślny** ponownie skanuje folder, zachowuje kolejność odnalezionych pozycji i dopisuje nowe na końcu. Jeżeli w folderze pozostał usunięty z kolejki plik, ponowne skanowanie też go doda. Przycisk × obok nazwy usuwa skrót.
+- Po wskazaniu folderu użyj **Ustaw jako domyślny**. Każdy styl ma własny folder. Ten wybór zapisuje się od razu, niezależnie od zatwierdzenia harmonogramu. **Wczytaj domyślny** ponownie skanuje folder. Po odświeżeniu HTML pierwszeństwo ma odtworzenie całej zapisanej kolejki. Aby zobaczyć również nowe utwory, otwórz kolejkę i wybierz **Zmień folder**. Przycisk × obok nazwy usuwa skrót.
 - Na Windows po uruchomieniu automatu zapamiętujemy ścieżki i kolejność plików. Domyślna ścieżka pomaga również przy następnym wyborze plików. W przeglądarce możemy zapamiętać folder, jeżeli środowisko pozwala zapisać do niego dostęp. Przy ponownym wczytaniu przeglądarka może poprosić o zgodę. Gdy funkcja zapisu jest niedostępna, wskaż folder ręcznie.
 
 ## Sterowanie podczas imprezy
@@ -72,7 +88,7 @@ Program odczytuje sesję multimedialną Windows. Przycisk „Sprawdź Spotify”
 
 Testy logiki obejmują oba style startowe, kolejki, losowanie, głośność, przejścia, opóźnienia, północ, pauzę, edycję i błędy źródeł. Test przeglądarkowy odtwarza wygenerowane pliki WAV i sprawdza wznowienie seta. Test folderów wczytuje tymczasowe drzewo katalogów w Chromium. Testy okna wyboru plików Windows i integracji zewnętrznych używają symulowanych odpowiedzi. Pozostają próby pełnej rotacji z rzeczywistym kontem Spotify i obiema usługami internetowymi, na Windows 10 i 11 oraz dłuższy odsłuch na sali.
 
-[Prototyp projektowy](prototypes/AutoDJ-Shift-Live.html) pozostaje wcześniejszą makietą bez dźwięku. W 0.3.0 nie ma jeszcze regulacji BPM ani automatycznego aktualizatora.
+[Prototyp projektowy](prototypes/AutoDJ-Shift-Live.html) pozostaje wcześniejszą makietą bez dźwięku. Testy wersji 0.4.0 obejmują też pomiar BPM, zmianę tempa bez restartu, odczyt poprzedniego formatu ustawień oraz zapis i usuwanie profili.
 
 ## Praca lokalna
 
@@ -94,7 +110,7 @@ Zatrzymaj serwer przed uruchomieniem trybu desktopowego, który sam uruchamia Vi
 | `npm run tauri build -- --bundles nsis` | Instalator w `src-tauri/target/release/bundle/nsis/` |
 | `npm run build` | Sprawdzenie typów i pliki interfejsu w `dist/` |
 | `npm run portable` | Samodzielna wersja przeglądarkowa w `portable/index.html` |
-| `npm run test:audio` | Test WAV, folderów, kolejki, edycji Live i symulowanych odtwarzaczy w Edge lub Chromium wskazanym przez `CHROMIUM_PATH` |
+| `npm run test:audio` | Test WAV, tempa, profili, folderów, kolejki, edycji Live i symulowanych odtwarzaczy w Edge lub Chromium wskazanym przez `CHROMIUM_PATH` |
 | `node prototypes/live.test.cjs` | Test makiety projektowej |
 
 Do aktualizacji czystej kopii na gałęzi `main` użyj `git pull --ff-only` oraz `npm ci`. Instalatory testowe tworzy [GitHub Actions](.github/workflows/windows.yml). Decyzja o licencji projektu pozostaje otwarta.
