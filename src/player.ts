@@ -106,7 +106,7 @@ export class Player {
     this.state='playing'
     this.error=''
     this.loading=!!link
-    this.fadeStart=this.clock()
+    this.fadeStart=Infinity
     if(this.style.spotify&&this.spotify){this.spotify.play();this.notify();return}
     const fail=()=>{
       if(token!==this.serial)return
@@ -125,7 +125,12 @@ export class Player {
       media.onended=()=>{if(token===this.serial)this.next()}
       media.onerror=fail
       media.play().then(()=>{
-        if(token===this.serial&&link){this.loading=false;this.notify()}
+        if(token!==this.serial)return
+        // The schedule runs on the clock, but buffering must not consume
+        // the fade-in. Start raising the volume only once playback starts.
+        this.fadeStart=this.clock()
+        this.applyVolume(this.fadeStart)
+        if(link){this.loading=false;this.notify()}
       },fail)
     } catch {fail()}
     this.notify()

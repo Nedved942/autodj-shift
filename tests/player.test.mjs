@@ -274,12 +274,13 @@ test('saved set survives live reordering and changing shuffle',()=>{
   assert.equal(p.deck.media.currentTime,345)
 })
 
-test('set fade and Studio level use separate gains, without changing block boundaries',()=>{
+test('set fade and Studio level use separate gains, without changing block boundaries',async()=>{
   for(const seconds of [1,3,8]){
     const cfg=plan('blocks',10,20)
     cfg.startSide=1;cfg.fade=true;cfg.fadeSeconds=seconds
     const {p,at}=scenario(cfg)
     const media=p.deck.media
+    await Promise.resolve()
     p.setLevel(1,.7)
     assert.equal(media.volume,0)
     at(seconds/120);assert.equal(media.volume,.35)
@@ -315,4 +316,17 @@ test('Spotify queues a skip while a status request is pending',async()=>{
   await Promise.resolve()
   assert.deepEqual(calls,['play','next'])
   complete(['playing','next',0,120])
+})
+
+test('buffering never consumes the fade-in or moves the next switch',async()=>{
+  const cfg=plan('blocks',10,20)
+  cfg.startSide=1;cfg.fade=true;cfg.fadeSeconds=3
+  let t=start,ready
+  const p=new Player(cfg,()=>({play:()=>new Promise(r=>ready=r),currentTime:0,volume:1}),()=>{},()=>t)
+  p.tick()
+  t+=4000;p.tick();assert.equal(p.deck.media.volume,0)
+  ready();await Promise.resolve()
+  t+=1500;p.tick();assert.equal(p.deck.media.volume,.5)
+  t+=1500;p.tick();assert.equal(p.deck.media.volume,1)
+  assert.equal(p.block.end,start+20*minute)
 })
