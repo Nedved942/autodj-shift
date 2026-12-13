@@ -377,3 +377,20 @@ test('local BPM estimation on periodic pulses, short clips and silence',()=>{
     assert(Math.abs(estimateBpm(data,rate)-bpm)<=1,'BPM '+bpm)
   }
 })
+test('a syncopated 96 BPM groove is not misread as 128 BPM',()=>{
+  const rate=12000
+  const samples=new Float32Array(rate*20)
+  for(let bar=0;bar<8;bar++){
+    function tap(beat,hz,volume){
+      const from=Math.round((bar*4+beat)*.625*rate)
+      for(let i=0;i<2400;i++){
+        const t=i/rate
+        samples[from+i]+=volume*Math.exp(-t*32)*Math.sin(2*Math.PI*hz*t)
+      }
+    }
+    for(const beat of [0,1.5,2.5])tap(beat,60,.125)
+    for(const beat of [0,.75,1.5,3])tap(beat,400,.5)
+    for(const beat of [1,3,3.75])tap(beat,200,.055)
+  }
+  assert.equal(estimateBpm(samples,rate),96)
+})

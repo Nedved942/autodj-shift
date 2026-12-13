@@ -57,7 +57,7 @@ export function estimateBpm(data:Float32Array,sampleRate:number){
     curve[i]=onset;total+=onset*onset
   }
   if(total<.001)return 0
-  const correlation=new Float32Array(590)
+  const correlation=new Float32Array(750)
   for(let lag=58;lag<correlation.length;lag++){
     let v=0
     for(let i=lag;i<count;i++)v+=curve[i]*curve[i-lag]
@@ -66,13 +66,14 @@ export function estimateBpm(data:Float32Array,sampleRate:number){
   const score=(n:number)=>Math.max(correlation[n-1],correlation[n],correlation[n+1])
   let best=0,offset=0
   for(let lag=60;lag<=185;lag++){
-    const value=correlation[lag]+.55*score(lag*2)+.32*score(lag*3)
+    // Include four-beat repetition so syncopated accents do not win over the bar.
+    const value=correlation[lag]+.55*score(lag*2)+.32*score(lag*3)+.48*score(lag*4)
     const weight=value*(1-.12*Math.abs(Math.log2(lag/100)))
     if(weight>best){best=weight;offset=lag}
   }
   if(best<.19||correlation[offset]<.09)return 0
   let sum=0,weight=0
-  for(let factor=1;factor<=3;factor++){
+  for(let factor=1;factor<=4;factor++){
     const j=offset*factor
     for(let lag=j-2;lag<=j+2;lag++){
       const w=correlation[lag]**2
