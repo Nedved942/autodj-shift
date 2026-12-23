@@ -10,12 +10,14 @@
 | 0.2.0 | Rotacja, trzy harmonogramy, Live i Studio, pierwsze integracje | Wydano |
 | 0.3.0 | Foldery, kolejki, losowanie, pierwszy styl, długość wyciszenia | Wydano |
 | 0.4.0 | Tempo, profile imprez i ustawienia | Wydano |
-| **0.5.0** | **Kontrola źródeł, pomijanie błędnych plików, awaryjna zmiana stylu, odzyskiwanie sesji, przenoszenie profili, historia błędów i ochrona przed uśpieniem Windows. Nowy panel BPM i instrukcja.** | **Wersja testowa** |
-| 0.6.0 | Spotify Desktop, SoundCloud i Mixcloud. Testy z rzeczywistymi usługami, powrót do seta po zamknięciu, obsługa słabej sieci i biblioteka setów. | Następny etap |
-| 0.7.0 | Dźwięk. Dokładność BPM, regulacja w Studio, wyrównanie głośności, podgląd fali i przejścia dostępne dla danego źródła. | Plan |
+| 0.5.0 | Kontrola źródeł, odzyskiwanie sesji, przenoszenie profili, historia błędów, ochrona przed uśpieniem, nowy panel BPM i instrukcja. | Wydano |
+| **0.6.0** | **Spotify Desktop, SoundCloud i Mixcloud. Wznawianie setów po zamknięciu, obsługa słabej sieci, opisy, wyszukiwanie i ulubione w bibliotece.** | **Wersja testowa** |
+| 0.7.0 | Dźwięk. Dokładność BPM, regulacja w Studio, wyrównanie głośności, podgląd fali i przejścia dostępne dla danego źródła. | Następny etap |
 | 0.8.0 | Dystrybucja. Aktualizacje z GitHub Releases poza imprezą, kanały testowy i stabilny, podpisywanie wydań, strona pobierania. | Plan |
 | 0.9.0 | Próby podczas imprez. Stabilność, zużycie zasobów, różne ekrany, skróty, pełny ekran, ochrona przed przypadkowym zatrzymaniem i wybór licencji. | Plan |
 | 1.0.0 | Stabilna wersja na Windows 10 i 11, instrukcja i potwierdzona lista obsługiwanych źródeł. | Cel |
+
+**Do sprawdzenia w 0.6.0** · Na Windows wykonaj dwie pełne rotacje Spotify z każdym z serwisów. Sprawdź koniec utworu, powrót do seta po zamknięciu programu, krótką utratę sieci i ponowne otwarcie Spotify. Przy odmowie przewijania pozycja powinna pozostać zapisana do świadomego wyboru „Od początku”.
 
 ## Warunki wydania 1.0
 

@@ -6,7 +6,7 @@
 
 AutoDJ Shift automatycznie zmienia dwa style muzyczne na jednej sali. Piosenki wybrzmiewają do końca, a długie sety wracają w miejscu pauzy.
 
-**0.5.0 · wydanie testowe** dla Windows x64 i przeglądarki. Dla obu stylów można wybrać pliki lokalne lub set z linku (SoundCloud i Mixcloud w wersji beta). Na Windows jeden styl może korzystać ze Spotify Desktop w wersji beta. Ustawienia są lokalne. Aplikacja nie wymaga konta AutoDJ Shift.
+**0.6.0 · wydanie testowe** dla Windows x64 i przeglądarki. Dla obu stylów można wybrać pliki lokalne lub set z linku (SoundCloud i Mixcloud w wersji beta). Na Windows jeden styl może korzystać ze Spotify Desktop w wersji beta. Ustawienia są lokalne. Aplikacja nie wymaga konta AutoDJ Shift.
 
 [Plan rozwoju](ROADMAP.md) · [Identyfikacja wizualna](BRAND.md) · [Praca z kodem](AGENTS.md)
 
@@ -16,7 +16,7 @@ AutoDJ Shift automatycznie zmienia dwa style muzyczne na jednej sali. Piosenki w
 2. W sekcji **Artifacts** pobierz **AutoDJ-Shift-Windows-x64**. Rozpakuj ZIP i uruchom plik kończący się na `-setup.exe`.
 3. Otwórz AutoDJ Shift z menu Start. Program korzysta z WebView2. Jeśli go brakuje, instalator może potrzebować internetu. Instalator testowy jest niepodpisany.
 
-**Aktualizacja z 0.4.0** · Zamknij aplikację i uruchom nowy instalator z tego samego konta Windows. Pozostaw dotychczasowy folder instalacji. Nie usuwaj danych aplikacji. Po aktualizacji sprawdź plan i dostęp do katalogów z muzyką. Aktualizacje w tej wersji są ręczne.
+**Aktualizacja z 0.5.0** · Zamknij aplikację i uruchom nowy instalator z tego samego konta Windows. Pozostaw dotychczasowy folder instalacji. Nie usuwaj danych aplikacji. Po aktualizacji sprawdź plan i dostęp do katalogów z muzyką. Aktualizacje w tej wersji są ręczne.
 
 Możesz również pobrać **AutoDJ-Shift-HTML** i otworzyć rozpakowany plik HTML w Edge lub Chrome. W tej wersji działają lokalne pliki audio i opcja „Set z linku”. Po odświeżeniu wczytaj zapisany folder lub wybierz pliki ponownie. Zachowaj plik HTML w tym samym miejscu, bo po zmianie adresu przeglądarka może nie widzieć poprzednich ustawień. Nie zamykaj karty podczas imprezy.
 
@@ -42,7 +42,7 @@ W trybach godzinowych pierwsza godzina oznacza jej najbliższe wystąpienie. Je�
 
 - Wybierz **Profile**, podaj nazwę, np. „Piątek · Bachata i Zouk”, i kliknij **Zapisz profil**. Możesz zapisać nawet sam harmonogram. Przed kolejną imprezą kliknij **Wczytaj** obok nazwy. Sprawdź godzinę startu i wybierz **Uruchom automat**.
 - Profil obejmuje oba style, kolejność i losowanie, tempo, źródła, linki, przejścia, harmonogram i styl startowy. Windows zachowuje ścieżki do nagrań. Zmiana nazwy lub lokalizacji pliku może wymagać ponownego wyboru muzyki. W HTML po odświeżeniu wskaż te same pliki w ten sam sposób. Jeśli program rozpozna wszystkie nagrania, przywróci ich kolejność i BPM.
-- Profil jest zapisaną konfiguracją. Wczytanie go zaczyna nową sesję od początku. Zmiany w Live trafiają do ostatniego planu. Aby zaktualizować profil po imprezie, zatrzymaj automat i zapisz plan pod tą samą nazwą. Program zapyta o nadpisanie. Usunięcie profilu zachowuje pliki na dysku.
+- Profil jest zapisaną konfiguracją. Wczytanie go rozpoczyna nową sesję. Pozycje setów internetowych na tym urządzeniu są wspólne dla profili, jeśli zgadzają się link i karta stylu. Zmiany w Live trafiają do ostatniego planu. Aby zaktualizować profil po imprezie, zatrzymaj automat i zapisz plan pod tą samą nazwą. Program zapyta o nadpisanie. Usunięcie profilu zachowuje pliki na dysku.
 - W **Ustawieniach** wybierzesz, czy program ma przywracać ostatnio uruchomiony plan i rozwijać oś czasu w Live. Ustawisz też domyślne foldery obu kart oraz czas wyciszenia. Domyślne minuty dotyczą nowych planów tworzonych przez **Profile → Nowa impreza**. Zmiana domyślnego przejścia aktualizuje również obecny formularz.
 
 ### Przenoszenie profilu na drugi komputer
@@ -64,7 +64,7 @@ Przy wczytaniu planu z 0.4.0 wcześniejsza stała zmiana procentowa zostanie wy�
 - Przy starcie program sprawdza metadane plików, stan Spotify i dostępność sieci dla linków. Możesz anulować sprawdzanie. Uszkodzenia w środku utworu i dostępność konkretnego seta mogą ujawnić się dopiero podczas odtwarzania.
 - Program pomija plik zgłaszający błąd, jeśli jest kolejny. W **Ustawieniach** możesz włączyć zmianę stylu po wyczerpaniu dostępnych utworów lub awarii seta internetowego. W razie błędu obu źródeł program zatrzyma próby. Bez potwierdzenia pauzy odtwarzacza zewnętrznego oraz w ostatnim bloku bez następcy wymagana jest interwencja. **Historia błędów** przechowuje lokalnie do 40 ostatnich wpisów.
 - Windows podczas sesji okresowo przeciwdziała automatycznemu uśpieniu. Zamknięcie pokrywy laptopa lub ręczne uśpienie mogą przerwać imprezę.
-- W razie nieoczekiwanego zamknięcia kliknij **Odzyskaj sesję**. Program zapisuje lokalnie stan co około 3 sekundy. Wznowienie korzysta z ostatniej pozycji plików i kolejności losowania. W blokach czasowych przerwa nie zużywa pozostałego czasu. Przy trybach godzinowych obowiązuje zegar. Spotify korzysta ze stanu aplikacji, a set internetowy zaczyna od początku.
+- W razie nieoczekiwanego zamknięcia kliknij **Odzyskaj sesję**. Program zapisuje lokalnie stan co około 3 sekundy. Wznowienie korzysta z ostatniej pozycji plików i kolejności losowania. W blokach czasowych przerwa nie zużywa pozostałego czasu. Przy trybach godzinowych obowiązuje zegar. Spotify korzysta ze stanu swojej aplikacji. Dla seta internetowego program próbuje przywrócić ostatnią zapisaną pozycję.
 - HTML wymaga ponownego wskazania tych samych nagrań i odtwarza ostatni aktywny plan. Windows przechowuje też oczekujące zmiany. Zakończenie przez **Zatrzymaj** usuwa zapis awaryjny.
 
 ## Pliki i foldery
@@ -86,12 +86,16 @@ Przy wczytaniu planu z 0.4.0 wcześniejsza stała zmiana procentowa zostanie wy�
 
 ## SoundCloud i Mixcloud · beta
 
-1. Wybierz **Set z linku**, wklej pełny adres pojedynczego nagrania i opcjonalnie wpisz krótką nazwę. **Zapisz link** dodaje go do wspólnej listy. Zapis działa też dla innych adresów HTTP i HTTPS, które nie obsługują odtwarzania w aplikacji.
-2. Kliknij **Użyj seta**, a następnie **Uruchom automat**. Wczytanie odtwarzacza wymaga internetu. Jeśli serwis czeka na kliknięcie, użyj przycisku odtwarzania bezpośrednio w jego panelu pod widokiem Live. Do pauzy podczas imprezy używaj przycisków AutoDJ Shift.
-3. Sprawdź pełną rotację przed imprezą. Każdy styl zachowuje własny odtwarzacz i miejsce pauzy w bieżącej sesji. Przy braku potwierdzenia pauzy program zamyka odtwarzacz i zgłasza błąd. W razie problemu możesz ponowić próbę lub pominąć niedostępny set. Zamknięcie odtwarzacza może oznaczać utratę pozycji.
-4. Adresy pozostają w lokalnych ustawieniach i na liście zapisanych setów, dopóki ich nie zmienisz. Usunięcie z listy nie zmienia planu. Sam zapis nie wysyła adresu do serwisu. Po rozpoczęciu danego bloku aplikacja łączy się z osadzonym odtwarzaczem usługodawcy.
+1. Kliknij **Set z linku** i wklej pełny adres pojedynczego nagrania. Wpisz nazwę albo wybierz **Pobierz opis**. Program zapyta serwis o tytuł, autora i okładkę, a w Mixcloud również o długość. Gdy opis jest niedostępny, możesz nadal użyć linku.
+2. **Zapisz link** dodaje set do lokalnej biblioteki obu stylów. Gwiazdka przenosi go na górę listy. Szukaj po nazwie, autorze, serwisie lub adresie. **Ulubione** zawężają wyniki do oznaczonych setów. Możesz też zapisywać inne adresy HTTP i HTTPS.
+3. Kliknij **Użyj seta**, a następnie **Uruchom automat**. Jeśli serwis wymaga kliknięcia, użyj przycisku odtwarzania w jego panelu pod widokiem Live. Do pauzy podczas imprezy używaj przycisków AutoDJ Shift.
+4. Przed imprezą sprawdź pełną rotację. Przy chwilowej przerwie w przesyłaniu danych w Live zobaczysz stan połączenia. Jeśli odtwarzacz przestanie odpowiadać, wybierz **Ponów** lub **Pomiń set**. Przy braku potwierdzenia pauzy program zamknie odtwarzacz i zgłosi problem.
 
-Obsługa dotyczy pojedynczych setów dostępnych do osadzenia. Skrócone linki, prywatne nagrania, ograniczenia konta lub przeglądarki i brak sieci mogą uniemożliwić odtwarzanie. Nie ma jeszcze wyszukiwania w katalogach. Dokumentacja odtwarzaczy [SoundCloud](https://developers.soundcloud.com/docs/api/html5-widget) i [Mixcloud](https://www.mixcloud.com/developers/widget/).
+**Powrót po zamknięciu** · Program przechowuje lokalnie do 200 ostatnich pozycji według dokładnego adresu i karty stylu. Zatrzymanie automatu zachowuje pozycję. Przy ponownym otwarciu linku zobaczysz punkt wznowienia. Jeśli serwis nie potwierdzi przewinięcia, **Ponów** zachowa zapis, a **Od początku** go skasuje dla tej karty. Po naturalnym zakończeniu seta program zeruje pozycję.
+
+**Prywatność** · Sam zapis linku nie pobiera nagrania. „Pobierz opis” wysyła zapytanie do serwisu. Wyświetlanie okładek i odtwarzanie łączą się z zewnętrznymi usługami. Usunięcie linku z biblioteki pozostawia plan, profile i pozycje bez zmian. Pozycje nie są eksportowane z profilem.
+
+Obsługa dotyczy pojedynczych setów dostępnych do osadzenia. Skrócone linki, prywatne nagrania, ograniczenia konta lub przeglądarki i brak sieci mogą uniemożliwić odtwarzanie. Wyszukiwarka obejmuje tylko zapisane sety. Dokumentacja odtwarzaczy [SoundCloud](https://developers.soundcloud.com/docs/api/html5-widget) i [Mixcloud](https://www.mixcloud.com/developers/widget/).
 
 ## Spotify Desktop · beta
 
@@ -99,13 +103,15 @@ Obsługa dotyczy pojedynczych setów dostępnych do osadzenia. Skrócone linki, 
 2. W jednej z kart wybierz **Spotify Desktop · beta** i kliknij **Sprawdź Spotify**. Dla drugiego stylu wybierz lokalną muzykę lub set z linku.
 3. Sprawdź pełną rotację przed imprezą. Zakończ sesję przyciskiem **Zatrzymaj** przed zamknięciem okna.
 
-Program odczytuje sesję multimedialną Windows. Przycisk „Sprawdź Spotify” pokazuje tytuł i pozycję, gdy są dostępne. Jeżeli w chwili kliknięcia „Następny utwór” trwa odczyt stanu, program zapamiętuje jedno żądanie pominięcia. Po upływie bloku wykrywa zmianę tytułu i artysty, wstrzymuje Spotify i próbuje cofnąć nowy utwór do początku. Krótki fragment kolejnego utworu może być słyszalny. Przy identycznych tytułach dodatkowym sygnałem jest powrót z końca nagrania do pierwszych sekund. Ręczne przewinięcie, brak sesji lub opóźnienie raportowania mogą utrudnić wykrycie zmiany. Jeśli Spotify nie potwierdzi pauzy, program zgłosi problem i nie rozpocznie równoległego odtwarzania.
+Program odczytuje sesję multimedialną Windows. Gdy po restarcie Spotify pozostaje kilka sesji, wybiera w pierwszej kolejności odtwarzającą, potem wstrzymaną. Przy przejściowym błędzie przed końcem bloku ponawia odczyt stanu do dwóch razy. Nie powtarza automatycznie polecenia pominięcia utworu. Przycisk „Sprawdź Spotify” pokazuje tytuł i pozycję, gdy są dostępne. Jeżeli w chwili kliknięcia „Następny utwór” trwa odczyt stanu, program zapamiętuje jedno żądanie pominięcia. Po upływie bloku wykrywa zmianę tytułu i artysty, wstrzymuje Spotify i próbuje cofnąć nowy utwór do początku. Krótki fragment kolejnego utworu może być słyszalny. Przy identycznych tytułach dodatkowym sygnałem jest powrót z końca nagrania do pierwszych sekund. Ręczne przewinięcie, brak sesji lub opóźnienie raportowania mogą utrudnić wykrycie zmiany. Jeśli Spotify nie potwierdzi pauzy, program zgłosi problem i nie rozpocznie równoległego odtwarzania.
 
 ## Zakres prób
 
 Testy logiki obejmują oba style startowe, kolejki, losowanie, głośność, przejścia, opóźnienia, północ, pauzę, edycję i błędy źródeł. Test przeglądarkowy odtwarza wygenerowane pliki WAV i sprawdza wznowienie seta. Test folderów wczytuje tymczasowe drzewo katalogów w Chromium. Testy okna wyboru plików Windows i integracji zewnętrznych używają symulowanych odpowiedzi. Pozostają próby pełnej rotacji z rzeczywistym kontem Spotify i obiema usługami internetowymi, na Windows 10 i 11 oraz dłuższy odsłuch na sali.
 
-[Prototyp projektowy](prototypes/AutoDJ-Shift-Live.html) pozostaje wcześniejszą makietą bez dźwięku. Testy 0.5.0 obejmują pomiar BPM i jego korektę, odczyt poprzedniego formatu, przenoszenie profili, pomijanie błędnego pliku i odtworzenie pozycji po przerwaniu sesji.
+[Prototyp projektowy](prototypes/AutoDJ-Shift-Live.html) pozostaje wcześniejszą makietą bez dźwięku. Testy obejmują pomiar BPM i jego korektę, odczyt poprzedniego formatu, przenoszenie profili, pomijanie błędnego pliku i odtworzenie pozycji po przerwaniu sesji.
+
+W 0.6.0 testy symulują też odczyt danych nagrania, osobne pozycje po odświeżeniu, odmowę przewijania i błędy komunikacji ze Spotify. Podczas prób z publicznymi setami odczytano dane nagrań i odebrano komunikaty z obu odtwarzaczy. Pełny odsłuch i wznowienie na rzeczywistych usługach wymagają sprawdzenia na komputerze organizatora.
 
 ## Praca lokalna
 

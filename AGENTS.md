@@ -40,7 +40,7 @@ W wydaniu testowym przyjęto następujące zachowanie. Po przekroczeniu kilku go
 - Przy odzyskiwaniu sesji zachowuj kolejność losowania i pozycje lokalnych nagrań. Zwykłe zatrzymanie usuwa zapis awaryjny.
 - Nie zapętlaj prób przy niedostępności obu źródeł. Wyklucz równoległe odtwarzanie po niepotwierdzonej pauzie.
 - Profile do przeniesienia zawierają nazwy nagrań. Dostęp do plików wymaga wyboru ich na nowym urządzeniu.
-- Wdrożenie 0.5.0 testuje aktualizację z 0.4.0 w zadaniu oznaczonym `[upgrade-test]`. Do kolejnego wydania zaktualizuj w workflow identyfikator kompilacji, sumę kontrolną oraz nazwę kontrolki. Sprawdź dostępność poprzedniego instalatora.
+- Wdrożenie 0.6.0 testuje aktualizację z 0.5.0 w zadaniu oznaczonym `[upgrade-test]`. Do kolejnego wydania zaktualizuj w workflow identyfikator kompilacji, sumę kontrolną oraz nazwę kontrolki. Sprawdź dostępność poprzedniego instalatora.
 
 ## Weryfikacja zmian
 
