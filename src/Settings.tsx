@@ -67,7 +67,7 @@ export function Settings({plan,close,save}:{plan:Plan;close:()=>void;save:(fade?
       {issues.length?<><ol className="issues">{issues.map((s,i)=><li key={i}>{s}</li>)}</ol>
         <button onClick={()=>{clearIssues();showIssues([])}}>Wyczyść historię</button></>:<small>Brak zarejestrowanych problemów.</small>}
     </details>
-    <small>AutoDJ Shift 0.5.0 · {desktop?'Windows':'Przeglądarka'} · Aktualizacje ręczne</small>
+    <small>AutoDJ Shift 0.6.0 · {desktop?'Windows':'Przeglądarka'} · Aktualizacje ręczne</small>
     {error&&<small role="alert">{error}</small>}
     <div className="row"><button onClick={()=>set(standard())}>Przywróć preferencje</button>
     <button className="primary" disabled={busy} onClick={commit}>Zapisz ustawienia</button></div>

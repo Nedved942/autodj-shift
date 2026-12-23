@@ -5,7 +5,7 @@ import type {Style} from './schedule.ts'
 import {SpotifyDeck, type Bridge} from './spotify.ts'
 import { first, following, type Block, type Plan } from './schedule.ts'
 
-export type Media = {playbackRate?:number;preservesPitch?:boolean;park?:()=>Promise<void>} & Pick<HTMLAudioElement,'currentTime'|'volume'|'duration'|'play'|'pause'|'onended'|'onerror'|'load'|'removeAttribute'>
+export type Media = {closed?:boolean;detail?:string;hint?:string;playbackRate?:number;preservesPitch?:boolean;park?:()=>Promise<void>} & Pick<HTMLAudioElement,'currentTime'|'volume'|'duration'|'play'|'pause'|'onended'|'onerror'|'load'|'removeAttribute'>
 class Deck {
   media:Media|null=null
   order:Rotation
@@ -64,7 +64,7 @@ export class Player {
   error=''
   loading=false
   spotify?: SpotifyDeck
-  private online?: (link:NonNullable<Plan['styles'][number]['link']>)=>Media
+  private online?: (link:NonNullable<Plan['styles'][number]['link']>,side:number)=>Media
   private serial=0
   private heldAt=0
   private fadeStart=0
@@ -165,7 +165,7 @@ export class Player {
       this.heldAt=this.clock()
       this.state='error'
       this.loading=false
-      this.error=link?'Set nie odpowiada. Sprawdź połączenie i dostępność nagrania, potem kliknij Ponów.': 'Nie udało się odtworzyć „'+file.name+'”. Sprawdź dostęp do pliku lub wybierz następny.'
+      this.error=link?d.media?.detail||'Set nie odpowiada. Sprawdź połączenie i dostępność nagrania, potem kliknij Ponów.': 'Nie udało się odtworzyć „'+file.name+'”. Sprawdź dostęp do pliku lub wybierz następny.'
       recordIssue(this.error)
       destroy(d)
       d.offset=0
@@ -198,7 +198,8 @@ export class Player {
       this.notify()
     }
     try {
-      const media=d.media??(link?this.online!(link):this.create(file.path))
+      if(d.media?.closed)destroy(d)
+      const media=d.media??(link?this.online!(link,this.block.side):this.create(file.path))
       d.media=media
       this.setRate()
       if(!link&&d.offset>0){media.currentTime=d.offset;d.offset=0}
@@ -230,6 +231,12 @@ export class Player {
     else this.play()
   }
 
+  get connectionHint(){
+    if(this.state!=='playing')return ''
+    if(this.style.spotify)return this.spotify?.hint??''
+    if(!this.style.link)return ''
+    return this.deck.media?.hint||(!navigator.onLine?'Brak internetu · odtwarzanie może się zatrzymać.':'')
+  }
   skipUnavailableSet(){
     if(!this.style.link||this.state!=='error'||!Number.isFinite(this.block.end))return
     this.releaseClock()

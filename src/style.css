@@ -288,3 +288,24 @@ details{border-top:1px solid var(--line)}
  .bpms span small{white-space:normal}
  header:has([aria-label="Profile"]) .signature img,.signature img{width:125px}
 }
+
+/* Streaming controls stay in the set dialog. */
+dialog:has(>.setpicker){width:min(616px,95%)}
+.url-entry{align-items:flex-end;flex-wrap:wrap}
+.url-entry .grow{min-width:170px}
+.cover{width:44px;height:44px;object-fit:cover;border-radius:8px;flex-shrink:0}
+.track .cover{width:52px;height:52px}
+.setpicker .collection input{margin:0}
+.setpicker .collection>svg{color:var(--muted)}
+.collection button[aria-pressed=true],.bookmarks button[aria-pressed=true]{color:var(--cyan);border-color:#33647c;background:#123040}
+.bookmarks .grow small{font-weight:450;margin-top:3px}
+.bookmarks .grow img{width:36px;height:36px}
+.bookmarks button[aria-pressed],.bookmarks button:last-child{padding-inline:10px}
+.cue{padding:10px 12px;border-radius:12px;background:#133138;color:var(--mint)}
+.cue button{min-height:32px;padding:6px 12px}
+.connection{color:var(--cyan);text-align:center}
+@media(max-width:520px){
+ .setpicker .flex{gap:5px}
+ .setpicker .collection>svg,.bookmarks .cover{display:none}
+ .bookmarks button{padding-inline:6px}
+}

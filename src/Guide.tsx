@@ -12,6 +12,8 @@ export function Guide({close}:{close:()=>void}){
     <details><summary>Dodatkowe funkcje</summary>
       <ul>
         <li><b>Hybrydowy</b> utrzymuje stałe godziny zmian. Wybierz „Graj od razu” i podaj pierwszą zmianę. „Konkretne godziny” pozwalają wpisać wszystkie ręcznie.</li>
+        <li><b>Set z linku</b> pozwala zapisać adres. „Pobierz opis” pobierze dostępne dane z serwisu. Kliknij gwiazdkę, aby dodać ulubiony set. Wyszukiwarka obejmuje Twoją listę.</li>
+        <li><b>Powrót do seta</b> korzysta z ostatniej pozycji tej karty. Kliknij „Od początku”, aby ją usunąć. Przy utracie połączenia wybierz „Ponów” albo „Pomiń set”.</li>
         <li><b>Tempo</b> dopasowuje pliki do celu. Wpisz BPM lub przesuń suwak. W „Sprawdź utwory” popraw pomiar, np. ÷2 dla 140 → 70. Przy limicie ±20% zobaczysz osiągalne BPM.</li>
         <li><b>Kolejka</b> otworzy się po kliknięciu nazwy nagrania. Przeciągnij utwory lub włącz losowanie.</li>
         <li><b>Profile</b> zapisują konfigurację. Po imporcie z innego komputera wskaż pliki ponownie.</li>

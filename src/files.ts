@@ -40,6 +40,10 @@ export function deserializePlan(value:unknown):Plan{
     style.shuffle=style.shuffle===true
     if(!Array.isArray(style.order)||!style.order.every(k=>typeof k==='string'))delete style.order
     if(style.link && (typeof style.link.name!=='string'||typeof style.link.url!=='string'||!validURL(style.link.url)))delete style.link
+    if(style.link){
+      if(typeof style.link.artist!=='string')delete style.link.artist
+      if(!Number.isFinite(style.link.seconds))delete style.link.seconds
+    }
     if(typeof style.name!=='string'||!Number.isInteger(style.minutes)||!Array.isArray(style.tracks))throw Error()
     style.spotify=desktop&&style.spotify===true
     if(style.spotify)style.set=false

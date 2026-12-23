@@ -432,3 +432,46 @@ test('resume restores local playhead, queue and time left in a relative block',(
   assert.equal(restored.deck.media.currentTime,41)
   assert.equal(restored.deck.media.path,'0Y')
 })
+
+import {filtered,artwork,lookupURL,remember,positionOf,playTime} from '../src/library.ts'
+test('library search combines title, provider and performer, keeping favorites first',()=>{
+  const a={name:'Noc',url:'https://www.mixcloud.com/user/noc/'}
+  const b={name:'Noc 2',url:'https://soundcloud.com/dj/mix',favorite:true,artist:'DJ Test'}
+  assert.deepEqual(filtered([a,b],'noc',false),[b,a])
+  assert.deepEqual(filtered([a,b],'test SoUnD',false),[b])
+  assert.deepEqual(filtered([a,b],'',true),[b])
+  assert.equal(artwork('https://thumbnailer.mixcloud.com.example.org/test'),undefined)
+  assert.equal(lookupURL('https://www.mixcloud.com/u/test/?x=1'),'https://api.mixcloud.com/u/test/')
+  assert.equal(lookupURL('https://unknown.example/u/test'),'')
+  assert.equal(lookupURL('https://soundcloud.com/artist/'),'')
+  assert.equal(lookupURL('https://soundcloud.com/artist/sets/playlist'),'')
+  assert.equal(playTime(5286),'01:28:06')
+})
+test('cue positions persist by link and style and can be reset independently',()=>{
+  const data=new Map()
+  const descriptor=Object.getOwnPropertyDescriptor(globalThis,'localStorage')
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)}})
+  try{
+    const url='https://soundcloud.com/test/mix'
+    remember(url,0,45.3);remember(url,1,80.8)
+    assert.equal(positionOf(url,0),45);assert.equal(positionOf(url,1),80)
+    remember(url,0,0)
+    assert.equal(positionOf(url,0),0);assert.equal(positionOf(url,1),80)
+    assert.equal(positionOf(url+'2',1),0)
+  }finally{if(descriptor)Object.defineProperty(globalThis,'localStorage',descriptor);else delete globalThis.localStorage}
+})
+test('Spotify retries transient reads but stops after persistent loss of the media session',async()=>{
+  let t=start,down=false,failures=0,calls=[]
+  const deck=new SpotifyDeck(async action=>{
+    calls.push(action)
+    if(down&&action==='read')throw Error('offline')
+    return ['playing','Title',5,300]
+  },()=>t,()=>false,()=>{},()=>failures++)
+  const tick=async()=>{t+=1000;deck.poll();await new Promise(r=>setImmediate(r))}
+  deck.play();await tick()
+  down=true;await tick();assert.match(deck.hint,/próba 1/)
+  down=false;await tick();assert.equal(deck.hint,'')
+  down=true;await tick();await tick();assert.equal(failures,0)
+  await tick();assert.equal(failures,1);assert.equal(calls.at(-1),'pause')
+  assert.equal(calls.filter(s=>s==='play').length,1)
+})

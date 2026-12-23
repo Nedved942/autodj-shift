@@ -1,4 +1,4 @@
-export type SavedSet={name:string;url:string}
+export type SavedSet={name:string;url:string;artist?:string;cover?:string;seconds?:number;favorite?:boolean}
 
 export function validURL(raw:string) {
   try {
@@ -24,7 +24,8 @@ export function embed(raw:string){
     if(parts.length!==2)return ''
     return 'https://player-widget.mixcloud.com/?mini=1&feed='+encodeURIComponent('/'+parts.join('/')+'/')
   }
-  if(!parts.length || parts[1]==='sets')return ''
+  if(!['soundcloud.com','www.soundcloud.com','m.soundcloud.com','api.soundcloud.com'].includes(u.hostname)||
+     parts.length<2||parts[1]==='sets')return ''
   u.protocol='https:'
   if(u.hostname==='m.soundcloud.com')u.hostname='soundcloud.com'
   return 'https://w.soundcloud.com/player/?auto_play=false&single_active=false&url='+encodeURIComponent(u.href)

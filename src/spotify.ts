@@ -15,6 +15,8 @@ export function serialized(bridge:Bridge):Bridge {
 // song only when the previous one finished at or after the block boundary.
 export class SpotifyDeck {
   title=''
+  hint=''
+  private retries=0
   duration=0
   currentTime=0
   private bridge:Bridge
@@ -31,9 +33,10 @@ export class SpotifyDeck {
   constructor(bridge:Bridge,now:()=>number,due:()=>boolean,end:()=>void,fail:(message:string)=>void) {
     this.bridge=bridge;this.now=now;this.due=due;this.end=end;this.fail=fail
   }
-  play(){this.active=true;this.grace=this.now()+5000;this.issue('play')}
+  play(){this.active=true;this.hint='';this.retries=0;this.grace=this.now()+5000;this.issue('play')}
   pause(){
     this.active=false
+    this.hint=''
     this.nextRequested=false
     const id=++this.generation
     this.busy=false
@@ -47,11 +50,15 @@ export class SpotifyDeck {
   poll(){if(this.active&&!this.busy&&this.now()-this.lastRead>=(this.due()?220:650))this.issue('read')}
   private async issue(action:'play'|'next'|'read'){
     const id=++this.generation
+    let received=false
     this.busy=true
     this.lastRead=this.now()
     try{
       const data=await this.bridge(action)
       if(id!==this.generation)return
+      received=true
+      this.retries=0
+      this.hint=''
       const [status,title,position,duration]=data
       // A repeated title is only a boundary if the reported position
       // actually wrapped from the last seconds back to the beginning.
@@ -76,6 +83,14 @@ export class SpotifyDeck {
       }
     }catch(error){
       if(id!==this.generation)return
+      // Only a failed status read is safe to repeat. Never repeat a skip,
+      // never retry parking without a confirmed pause.
+      if(!received&&action==='read'&&this.active&&!this.due()&&this.retries<2){
+        this.retries++
+        this.hint='Sprawdzam połączenie ze Spotify · próba '+this.retries+' z 2'
+        return
+      }
+      this.hint=''
       this.active=false
       this.nextRequested=false
       this.fail(String(error instanceof Error?error.message:error))

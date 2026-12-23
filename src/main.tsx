@@ -9,7 +9,8 @@ import {Settings} from './Settings.tsx'
 import {preferences} from './preferences.ts'
 import {BookOpen,Gauge,Library,Settings as Gear} from 'lucide-react'
 import {LocalSource} from './LocalSource.tsx'
-import {SetPicker} from './SetPicker.tsx'
+import {labelOf,playTime,positionOf,remember} from './library.ts'
+import {SetPicker,Cover} from './SetPicker.tsx'
 import {WidgetMedia} from './widget.ts'
 import {provider} from './links.ts'
 import {revisedEnd,minute,sideAt} from './schedule.ts'
@@ -64,6 +65,7 @@ function StyleCard({style,index,change,editing,starts,choose}:{starts:boolean;ch
   const [tempo,openTempo]=useState(false)
   const [picker,pickSet]=useState(false)
   const [message,setMessage]=useState('')
+  const cue=style.link?positionOf(style.link.url,index):0
   return <article className="card" data-i={index}>
     <Ribbon/>
     <div className="row style-head"><div className="tag"><i className="dot"/> Styl {index+1}</div>
@@ -85,12 +87,12 @@ function StyleCard({style,index,change,editing,starts,choose}:{starts:boolean;ch
       <button disabled={editing} aria-pressed={!!style.link} onClick={()=>pickSet(true)}>Set z linku</button>
     </div>
     {picker&&<Modal label="Set z linku" close={()=>pickSet(false)}>
-      <SetPicker current={style.link} close={()=>pickSet(false)} select={link=>{
+      <SetPicker side={index} current={style.link} close={()=>pickSet(false)} select={link=>{
         setMessage('');change({...style,link,spotify:false,set:true});pickSet(false)
       }}/>
     </Modal>}
     {style.link?<button className="source" onClick={()=>pickSet(true)}><AudioLines className="color"/><span><b>{style.link.name}</b>
-      <small>{provider(style.link.url)} · beta · zmień set</small></span><ChevronRight/></button>:style.spotify?<button className="source" onClick={async()=>{
+      <small>{provider(style.link.url)}{cue>0?' · od '+playTime(cue):''} · zmień set</small></span><ChevronRight/></button>:style.spotify?<button className="source" onClick={async()=>{
       try{const [state,title,position,total]=await spotify('read')
         setMessage(state!=='paused'||!title?'Wstrzymaj Spotify przed uruchomieniem automatu.':'Wykryto Spotify · '+title+(total>0?' · '+duration(position)+' / '+duration(total):' · brak informacji o czasie'))
       }catch(e){setMessage(String(e))}
@@ -239,7 +241,7 @@ function Deck({p,i}:{p:Player;i:number}){
   return <section className="card deck" data-i={i}>
     <div className="flex"><div className="disc"/><div className="grow">
       <div className="tag">{p.block.side===i?'Aktywny styl':'W kolejce'}</div><h2>{style.name}</h2>
-      <p className="clip">{style.spotify?p.spotify?.title||'Spotify Desktop':style.link?.name||style.tracks[deck.index].name}</p></div></div>
+      <p className="clip">{style.spotify?p.spotify?.title||'Spotify Desktop':style.link?labelOf(style.link):style.tracks[deck.index].name}</p></div></div>
     <progress max={total||1} value={current}/><div className="row"><time>{duration(current)}</time>
       {tempoLabel(style)!=='Tempo'&&<small>{tempoLabel(style,style.tracks[deck.index])}</small>}<time>{total?duration(total):'—'}</time></div>
     {!style.spotify&&(!style.link||provider(style.link.url)==='SoundCloud')&&
@@ -275,7 +277,7 @@ function Live({p,stop}:{p:Player;stop:()=>void}){
         <section className="hero" data-i={i}><Ribbon/><div className="grow">
           <div className="tag"><AudioLines/>{scheduled?'Pierwszy styl':failed?'Problem z odtwarzaniem':p.loading?'Ładowanie seta':paused?'Pauza':'Teraz gra'}</div>
           <h1 className="clip" title={style.name} style={{fontSize:style.name.length>9?'clamp(34px,4.6vw,65px)':undefined}}>{style.name}</h1>
-          <div className="flex track"><ListMusic/><div className="grow"><b className="clip">{style.spotify?p.spotify?.title||'Spotify Desktop':style.link?.name||style.tracks[p.deck.index].name}</b>
+          <div className="flex track">{style.link?.cover?<Cover link={style.link}/>:<ListMusic/>}<div className="grow"><b className="clip">{style.spotify?p.spotify?.title||'Spotify Desktop':style.link?labelOf(style.link):style.tracks[p.deck.index].name}</b>
           <small>{style.link?provider(style.link.url):style.spotify?'Spotify Desktop':(style.shuffle?'Losowo · ':'')+(style.set?'Set ':'Utwór ')+p.deck.order.position+' z '+style.tracks.length} · {duration(audio?.currentTime||0)} / {duration(audio?.duration??NaN)}{tempo!=='Tempo'&&' · '+tempo}</small></div></div>
         </div><div className="dial"><svg viewBox="0 0 220 220"><circle r="102" cx="110" cy="110" stroke="#282938"/><circle r="102" cx="110" cy="110" stroke="var(--accent)" strokeLinecap="round" pathLength={100} strokeDasharray={percent+' 100'}/></svg>{counter}</div></section>
         <section className="row upcoming" data-i={1-i}><div className="flex grow"><time>{clock(b.end)}</time><div className="grow"><div className="tag">Następnie</div><h2 className="clip">{rows.length>1?nextStyle.name:'Koniec planu · gramy dalej'}</h2></div></div><div className="hint"><Info/>{rows.length>1?info:'Do zatrzymania automatu'}</div></section>
@@ -284,9 +286,14 @@ function Live({p,stop}:{p:Player;stop:()=>void}){
       </>}
       {p.notice&&!failed&&<div className="row notice" role="status">{p.notice}<button aria-label="Ukryj komunikat" onClick={()=>p.notice=''}><X/></button></div>}
       {failed&&<p role="alert">{p.error}</p>}
-      {p.loading&&<p>Jeśli odtwarzanie nie ruszy samo, kliknij ▶ w odtwarzaczu poniżej.</p>}
+      {p.connectionHint&&<small className="connection" role="status">{p.connectionHint}</small>}
+      {p.loading&&!p.connectionHint&&<p>Jeśli odtwarzanie nie ruszy samo, kliknij ▶ w odtwarzaczu poniżej.</p>}
       <div className="flex transport">
         {!scheduled&&!switching&&<><button className="primary" onClick={()=>failed||paused?p.resume():p.pause()}>{paused||failed?<Play/>:<Pause/>}{failed?'Ponów':paused?'Wznów':'Pauza'}</button>
+        {style.link&&failed&&positionOf(style.link.url,i)>0&&<button onClick={()=>{
+          if(remember(style.link!.url,i,0))p.resume()
+          else p.error='Nie udało się usunąć zapisanej pozycji.'
+        }}>Od początku</button>}
         {style.link&&failed&&isFinite(b.end)&&<button onClick={()=>p.skipUnavailableSet()}>Pomiń set</button>}
         {(!style.link&&!(style.spotify&&failed)&&(!style.set||failed||style.tracks.length>1))&&<button disabled={paused} onClick={()=>p.next()}><SkipForward/>Następny utwór</button>}</>}
         {!studio&&<button aria-expanded={expanded} onClick={()=>expand(!expanded)}><CalendarClock/>Oś czasu</button>}
@@ -344,7 +351,7 @@ function App(){
       const fallback=preferences().fallback===true
       const notice=await inspect(ready,controller.signal,checking,fallback)
       if(controller.signal.aborted)return
-      const p=new Player(ready,createMedia,()=>redraw(v=>v+1),Date.now,spotify,link=>new WidgetMedia(link))
+      const p=new Player(ready,createMedia,()=>redraw(v=>v+1),Date.now,spotify,(link,side)=>new WidgetMedia(link,side))
       p.fallback=fallback
       p.notice=notice
       if(replay){
@@ -372,7 +379,7 @@ function App(){
       <>
       {session&&<section className="panel stack recovery">
         <h3>Przerwana impreza · {session.plan.styles[session.state.block.side].name}</h3>
-        <small>{new Date(session.time).toLocaleString('pl-PL')} · {restoring?'Wskaż ponownie te same pliki i kliknij „Uruchom automat”.':'Możesz wrócić do planu i pozycji lokalnych nagrań. Set z linku zacznie od początku, a Spotify skorzysta z bieżącej sesji.'}</small>
+        <small>{new Date(session.time).toLocaleString('pl-PL')} · {restoring?'Wskaż ponownie te same pliki i kliknij „Uruchom automat”.':'Możesz wrócić do planu i pozycji lokalnych nagrań. Dla seta program spróbuje przywrócić pozycję. Spotify skorzysta z bieżącej sesji.'}</small>
         <div className="row"><button onClick={discard}>{restoring?'Zacznij od początku':'Odrzuć zapis'}</button>
           {!restoring&&<button className="primary" onClick={resumeSession}>Odzyskaj sesję</button>}</div>
       </section>}

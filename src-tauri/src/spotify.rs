@@ -10,15 +10,23 @@ type Snapshot = (String, String, f64, f64);
 fn find() -> windows::core::Result<Option<Session>> {
     let manager = Manager::RequestAsync()?.join()?;
     let sessions = manager.GetSessions()?;
+    let mut paused = None;
+    let mut idle = None;
     for i in 0..sessions.Size()? {
-        let session = sessions.GetAt(i)?;
-        let app = session.SourceAppUserModelId()?.to_string().to_lowercase();
+        let Ok(session) = sessions.GetAt(i) else { continue };
+        let Ok(source) = session.SourceAppUserModelId() else { continue };
+        let app = source.to_string().to_lowercase();
         if app == "spotify" || app == "spotify.exe" || app.ends_with("\\spotify.exe")
             || app.starts_with("spotifyab.spotifymusic_") {
-            return Ok(Some(session));
+            // Windows can retain an idle Spotify session after a restart.
+            // Prefer a playing session, then a paused one, over a stale entry.
+            let Ok(status) = state(&session) else { continue };
+            if status == Status::Playing { return Ok(Some(session)); }
+            if status == Status::Paused { paused = Some(session); }
+            else { idle = Some(session); }
         }
     }
-    Ok(None)
+    Ok(paused.or(idle))
 }
 
 fn state(s: &Session) -> windows::core::Result<Status> {
