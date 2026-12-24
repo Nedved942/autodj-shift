@@ -6,19 +6,25 @@
 
 AutoDJ Shift automatycznie zmienia dwa style muzyczne na jednej sali. Piosenki wybrzmiewają do końca, a długie sety wracają w miejscu pauzy.
 
-**0.7.0 · wydanie testowe** dla Windows x64 i przeglądarki. Dla obu stylów można wybrać pliki lokalne lub set z linku (SoundCloud i Mixcloud w wersji beta). Na Windows jeden styl może korzystać ze Spotify Desktop w wersji beta. Ustawienia są lokalne. Aplikacja nie wymaga konta AutoDJ Shift.
+**0.8.0 · wydanie testowe** dla Windows x64 i przeglądarki. Dla obu stylów można wybrać pliki lokalne lub set z linku (SoundCloud i Mixcloud w wersji beta). Na Windows jeden styl może korzystać ze Spotify Desktop w wersji beta. Ustawienia są lokalne. Aplikacja nie wymaga konta AutoDJ Shift.
 
 [Plan rozwoju](ROADMAP.md) · [Identyfikacja wizualna](BRAND.md) · [Praca z kodem](AGENTS.md)
 
 ## Pobieranie i instalacja
 
-1. Otwórz [kompilacje Windows](https://github.com/Nedved942/autodj-shift/actions/workflows/windows.yml) i wybierz ostatnie udane zadanie z gałęzi `main`. Do pobierania z GitHub Actions zaloguj się na GitHubie.
-2. W sekcji **Artifacts** pobierz **AutoDJ-Shift-Windows-x64**. Rozpakuj ZIP i uruchom plik kończący się na `-setup.exe`.
-3. Otwórz AutoDJ Shift z menu Start. Program korzysta z WebView2. Jeśli go brakuje, instalator może potrzebować internetu. Instalator testowy jest niepodpisany.
+1. Otwórz [GitHub Releases](https://github.com/Nedved942/autodj-shift/releases) i wybierz wydanie. Jeśli nie ma tam jeszcze plików, zaloguj się na GitHubie i otwórz [kompilację 0.8.0](https://github.com/Nedved942/autodj-shift/actions/runs/51656511960). W **Artifacts** wybierz **AutoDJ-Shift-Windows-x64** i rozpakuj ZIP.
+2. Jeśli masz 0.7.0, zatrzymaj automat i zamknij program. Uruchom plik kończący się na `-setup.exe` z tego samego konta Windows. Pozostaw dotychczasowy folder instalacji. Zachowaj dane aplikacji.
+3. Otwórz AutoDJ Shift z menu Start. Program korzysta z WebView2. Jeśli go brakuje, instalator może potrzebować internetu. Po aktualizacji sprawdź plan i dostęp do katalogów z muzyką. Wydanie testowe bez certyfikatu może powodować ostrzeżenie Windows.
 
-**Aktualizacja z 0.6.0** · Zamknij aplikację i uruchom nowy instalator z tego samego konta Windows. Pozostaw dotychczasowy folder instalacji. Nie usuwaj danych aplikacji. Po aktualizacji sprawdź plan i dostęp do katalogów z muzyką. Aktualizacje w tej wersji są ręczne.
+Możesz również pobrać plik HTML z wydania lub paczkę **AutoDJ-Shift-HTML** z GitHub Actions. Otwórz rozpakowany HTML w Edge lub Chrome. Po odświeżeniu wczytaj zapisany folder lub wybierz pliki ponownie. Zachowaj plik HTML w tym samym miejscu, bo po zmianie adresu przeglądarka może nie widzieć poprzednich ustawień. Wersję przeglądarkową aktualizujesz ręcznie. Nie zamykaj karty podczas imprezy.
 
-Możesz również pobrać **AutoDJ-Shift-HTML** i otworzyć rozpakowany plik HTML w Edge lub Chrome. W tej wersji działają lokalne pliki audio i opcja „Set z linku”. Po odświeżeniu wczytaj zapisany folder lub wybierz pliki ponownie. Zachowaj plik HTML w tym samym miejscu, bo po zmianie adresu przeglądarka może nie widzieć poprzednich ustawień. Nie zamykaj karty podczas imprezy.
+### Aktualizacje w Windows od 0.8.0
+
+- Wybierz **Ustawienia → Aktualizacje**. Wersja testowa domyślnie sprawdza aktualizacje przy otwarciu programu. Wyłącz **Sprawdzaj przy uruchomieniu**, aby korzystać tylko z przycisku **Sprawdź teraz**. Opcje aktualizacji zapisują się od razu.
+- **Testowy** uwzględnia również wydania stabilne. **Stabilny** pobiera informacje tylko o najnowszym wydaniu stabilnym. Zmiana kanału nie instaluje starszej wersji.
+- Kliknij **Pobierz** albo włącz opcjonalne **Pobieraj w tle przed imprezą**. Program porównuje rozmiar i sumę SHA-256 z danymi GitHuba. Plik czeka w pamięci. Zapisz plan i wybierz **Zamknij i zainstaluj**, aby uruchomić instalator. Zwykłe zamknięcie programu usuwa oczekujące pobranie.
+- Start imprezy anuluje oczekującą aktualizację. Instalacja jest zablokowana od rozpoczęcia kontroli źródeł do zatrzymania automatu, także przy oczekiwaniu na start i pauzie. Brak internetu nie blokuje muzyki lokalnej.
+- Samo dodanie kodu na GitHub nie powoduje dystrybucji. Program zobaczy dopiero opublikowane nowsze wydanie z pasującym instalatorem.
 
 ## Pierwsza impreza
 
@@ -126,6 +132,8 @@ Od wersji 0.6.0 testy symulują też odczyt danych nagrania, osobne pozycje po o
 
 Testy 0.7.0 obejmują zmianę tempa w Studio bez ponownego startu, widoczną falę, korektę głośności i wyciszenie suwakiem, niezależne tempo obu kart, pomiar z różnymi kanałami oraz zachowanie końca piosenki. Próby na plikach testowych nie potwierdzają skuteczności pomiaru dla każdego gatunku. Przed imprezą sprawdź kilka własnych nagrań o różnej dynamice.
 
+Testy 0.8.0 sprawdzają wybór kanału, odrzucanie niepoprawnych danych i uszkodzonych plików, blokadę podczas sesji oraz zgodę na uruchomienie instalatora. W teście interfejsu odpowiedzi Windows są symulowane. Pełny test pobierania z aplikacji wymaga opublikowania kolejnego wydania.
+
 ## Praca lokalna
 
 Do interfejsu użyj Node.js 24 i npm. Do wersji Windows potrzebne są również [narzędzia Tauri dla Windows](https://v2.tauri.app/start/prerequisites/), w tym Rust z MSVC, narzędzia C++ i WebView2.
@@ -147,6 +155,15 @@ Zatrzymaj serwer przed uruchomieniem trybu desktopowego, który sam uruchamia Vi
 | `npm run build` | Sprawdzenie typów i pliki interfejsu w `dist/` |
 | `npm run portable` | Samodzielna wersja przeglądarkowa w `portable/index.html` |
 | `npm run test:audio` | Test WAV, tempa, profili, folderów, kolejki, edycji Live i symulowanych odtwarzaczy w Edge lub Chromium wskazanym przez `CHROMIUM_PATH` |
+| `cargo test --release --locked --manifest-path src-tauri/Cargo.toml` | Testy mechanizmu aktualizacji na Windows po zbudowaniu interfejsu |
 | `node prototypes/live.test.cjs` | Test makiety projektowej |
 
 Do aktualizacji czystej kopii na gałęzi `main` użyj `git pull --ff-only` oraz `npm ci`. Instalatory testowe tworzy [GitHub Actions](.github/workflows/windows.yml). Decyzja o licencji projektu pozostaje otwarta.
+
+### Wydawanie kolejnej wersji
+
+1. Uruchom [Windows](.github/workflows/windows.yml) na gałęzi `main` z testem aktualizacji. Wymagane są udane zadania `app`, `browser` i `upgrade`. Zapisz numer uruchomienia z adresu strony.
+2. W GitHub Actions wybierz **Publish release → Run workflow**, podaj numer i wybierz `preview` lub `stable`. To operacja publiczna. Procedura używa przetestowanego instalatora i HTML z tego uruchomienia. Zapisuje sumy SHA-256 i poświadczenie pochodzenia plików, a następnie tworzy wydanie z tagiem `vX.Y.Z`. Używaj nowego numeru dla każdego wydania.
+3. Po publikacji sprawdź oba odnośniki na [stronie pobierania](docs/index.html) oraz aktualizację na komputerze z poprzednią wersją. Plik strony można też otworzyć lokalnie lub wdrożyć jako statyczny katalog `docs`.
+
+**Podpis Windows** · Jeśli masz odpowiedni certyfikat z kluczem do podpisywania kodu w PFX, dodaj w sekretach GitHub Actions `WINDOWS_CERTIFICATE_BASE64` oraz `WINDOWS_CERTIFICATE_PASSWORD`. Konfiguracja dotyczy kompilacji z gałęzi `main`. Przy braku obu sekretów powstaje instalator bez podpisu Authenticode. Podanie tylko jednego przerywa kompilację. Kontrola SHA-256 w aplikacji opiera się na metadanych GitHuba. Podpis Authenticode i poświadczenie pochodzenia z GitHub Actions są osobnymi mechanizmami.

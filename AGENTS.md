@@ -44,7 +44,10 @@ W Studio przycisk „Zastosuj tempo” zatwierdza tylko tempo wybranego stylu, r
 - Przy odzyskiwaniu sesji zachowuj kolejność losowania i pozycje lokalnych nagrań. Zwykłe zatrzymanie usuwa zapis awaryjny.
 - Nie zapętlaj prób przy niedostępności obu źródeł. Wyklucz równoległe odtwarzanie po niepotwierdzonej pauzie.
 - Profile do przeniesienia zawierają nazwy nagrań. Dostęp do plików wymaga wyboru ich na nowym urządzeniu.
-- Wdrożenie 0.7.0 testuje aktualizację z 0.6.0 w zadaniu oznaczonym `[upgrade-test]`. Do kolejnego wydania zaktualizuj w workflow identyfikator kompilacji, sumę kontrolną oraz nazwę kontrolki. Sprawdź dostępność poprzedniego instalatora.
+- Wdrożenie 0.8.0 testuje aktualizację z 0.7.0 w zadaniu oznaczonym `[upgrade-test]`. Do kolejnego wydania zaktualizuj w workflow identyfikator kompilacji, sumę kontrolną oraz nazwę kontrolki. Sprawdź dostępność poprzedniego instalatora.
+
+- Aktualizacje obsługuje Windows. Nie przyjmuj z interfejsu ścieżek do instalatora, adresów pobierania ani komend. Zachowaj kontrolę wersji, pochodzenia, rozmiaru i sumy SHA-256. Start sesji unieważnia pobranie. Instalacja wymaga jawnego kliknięcia poza aktywną sesją.
+- Wydanie publiczne wymaga decyzji właściciela. Oprócz ręcznego uruchomienia w GitHub Actions istnieje ścieżka dla automatyzacji. Zmiana pliku `.github/release.json` na `main` z polami `build` (numer uruchomienia Windows) i `channel` (`preview` albo `stable`) uruchamia publikację. Nie zmieniaj tego pliku przy zwykłym wdrożeniu. Aktualizuj zapasowy odnośnik w `docs/index.html`.
 
 ## Weryfikacja zmian
 
