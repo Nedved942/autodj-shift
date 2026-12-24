@@ -1,12 +1,11 @@
 import {historyList,clearIssues} from './history.ts'
-import {useEffect,useState} from 'react'
+import {useEffect,useState,type ReactNode} from 'react'
 import {FolderOpen,X} from 'lucide-react'
 import {preferences,standard,writePreferences} from './preferences.ts'
 import {chooseFolder,folderPicker,preference,type Folder} from './folders.ts'
-import {desktop} from './files.ts'
 import type {Plan} from './schedule.ts'
 
-export function Settings({plan,close,save}:{plan:Plan;close:()=>void;save:(fade?:boolean,seconds?:number)=>void}){
+export function Settings({plan,close,save,updates}:{updates:ReactNode;plan:Plan;close:()=>void;save:(fade?:boolean,seconds?:number)=>void}){
   const [issues,showIssues]=useState(historyList)
   const [pref,set]=useState(preferences)
   const [folders,update]=useState<(Folder|undefined)[]>([])
@@ -46,6 +45,7 @@ export function Settings({plan,close,save}:{plan:Plan;close:()=>void;save:(fade?
     <label className="fade"><input type="checkbox" checked={pref.recall} onChange={e=>set({...pref,recall:e.target.checked})}/>Po otwarciu przywracaj ostatnio uruchomiony plan</label>
     <label className="fade"><input type="checkbox" checked={pref.expanded} onChange={e=>set({...pref,expanded:e.target.checked})}/>Pokaż oś czasu od razu w widoku Live</label>
     <label className="fade"><input type="checkbox" checked={!!pref.fallback} onChange={e=>set({...pref,fallback:e.target.checked})}/>Po awarii całej kolejki lub seta z linku przejdź do drugiego stylu</label>
+    {updates}
     <details className="sound-options"><summary>Dźwięk plików lokalnych</summary>
       <div className="stack">
         <label className="fade"><input type="checkbox" checked={!!pref.normalize} onChange={e=>set({...pref,normalize:e.target.checked})}/>Wyrównuj głośność nagrań</label>
@@ -80,7 +80,7 @@ export function Settings({plan,close,save}:{plan:Plan;close:()=>void;save:(fade?
       {issues.length?<><ol className="issues">{issues.map((s,i)=><li key={i}>{s}</li>)}</ol>
         <button onClick={()=>{clearIssues();showIssues([])}}>Wyczyść historię</button></>:<small>Brak zarejestrowanych problemów.</small>}
     </details>
-    <small>AutoDJ Shift 0.7.0 · {desktop?'Windows':'Przeglądarka'} · Aktualizacje ręczne</small>
+
     {error&&<small role="alert">{error}</small>}
     <div className="row"><button onClick={()=>set(standard())}>Przywróć preferencje</button>
     <button className="primary" disabled={busy} onClick={commit}>Zapisz ustawienia</button></div>

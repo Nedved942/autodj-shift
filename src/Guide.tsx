@@ -19,6 +19,7 @@ export function Guide({close}:{close:()=>void}){
         <li><b>Profile</b> zapisują konfigurację. Po imporcie z innego komputera wskaż pliki ponownie.</li>
         <li><b>Studio</b> pokazuje oba odtwarzacze. Przy plikach lokalnych kliknij Tempo lub wartość BPM. „Zastosuj tempo” działa od razu. Kolor na fali pokazuje odtworzoną część pliku.</li>
         <li><b>Dźwięk plików lokalnych</b> w Ustawieniach pozwala ściszać głośniejsze nagrania i łagodnie rozpoczynać oraz kończyć piosenki. Analiza obejmuje pliki do 12 minut i 100 MiB.</li>
+        <li><b>Aktualizacje</b> w Ustawieniach aplikacji na Windows pozwalają wybrać kanał i pobrać nową wersję. Instalację rozpocznij po zatrzymaniu automatu.</li>
         <li><b>Ustawienia</b> zawierają foldery, historię błędów i awaryjną zmianę stylu. Po przerwaniu sesji wybierz „Odzyskaj sesję”. Zakończ imprezę przez „Zatrzymaj”.</li>
       </ul>
     </details>

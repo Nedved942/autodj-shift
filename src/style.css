@@ -331,3 +331,11 @@ dialog:has(>.setpicker){width:min(616px,95%)}
  .studio .disc{display:none}.studio .deck .flex{gap:6px}.studio .deck h2{font-size:22px}
  .deck-readout{gap:4px}
 }
+
+/* Optional Windows updates stay outside Live and Studio. */
+.update-note{margin:0 0 16px;padding:10px 14px;border:1px solid #225161;border-radius:12px;background:#10212c;font-size:13px}
+.update-note button{padding:5px 12px;min-height:32px}
+.updates>.stack{gap:12px;padding:6px 0 10px}
+.updates [role=status]{color:var(--mint);font-size:13px}
+.updates [role=status]:empty{display:none}
+.settings a{color:var(--cyan)}

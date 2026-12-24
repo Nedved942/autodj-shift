@@ -38,6 +38,7 @@ async function run(native){
         window.isTauri=true
         window.__TAURI_INTERNALS__={
           invoke:async(cmd,data)=>{
+            if(cmd==='set_party'||cmd==='check_update')return null
             if(cmd==='plugin:dialog|open'){
               window.options=data.options
               return data.options.directory?'C:\\Muzyka':['C:\\Muzyka\\song.wav']

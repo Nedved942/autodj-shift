@@ -1,3 +1,4 @@
+import {useUpdates,UpdatePanel,partyLock} from './Updates.tsx'
 import {Guide} from './Guide.tsx'
 import {Waveform} from './Waveform.tsx'
 import {prepareSound} from './analysis.ts'
@@ -115,9 +116,10 @@ function StyleCard({style,index,change,editing,starts,choose}:{starts:boolean;ch
   </article>
 }
 
-type SetupProps={initial:Plan;player?:Player;close?:()=>void;accept:(p:Plan,end:number)=>void}
-function Setup({initial,player,close,accept}:SetupProps){
+type SetupProps={updates?:ReturnType<typeof useUpdates>;initial:Plan;player?:Player;close?:()=>void;accept:(p:Plan,end:number)=>void}
+function Setup({initial,player,close,accept,updates}:SetupProps){
   const [form,set]=useState(initial)
+  const [expandedUpdates,expandUpdates]=useState(false)
   const [panel,setPanel]=useState<'profiles'|'settings'|'guide'|null>(null)
   const [current,setCurrent]=useState('')
   const [revision,refresh]=useState(0)
@@ -162,8 +164,13 @@ function Setup({initial,player,close,accept}:SetupProps){
     {!player&&<Header status="Przed startem">
       <button aria-label="Instrukcja" title="Instrukcja" onClick={()=>setPanel('guide')}><BookOpen/><span>Instrukcja</span></button>
       <button aria-label="Profile"  onClick={()=>setPanel('profiles')}><Library/>Profile{current&&<span className="clip profile-tag" title={current}>{current}</span>}</button>
-      <button aria-label="Ustawienia" onClick={()=>setPanel('settings')}><Gear/><span>Ustawienia</span></button>
+      <button aria-label="Ustawienia" onClick={()=>{expandUpdates(false);setPanel('settings')}}><Gear/><span>Ustawienia</span></button>
     </Header>}
+    {updates?.notification&&<div className="update-note row">
+      <span>AutoDJ Shift {updates.notification.version} · {updates.phase==='ready'?'gotowe do instalacji':'dostępna aktualizacja'}</span>
+      <div className="flex"><button onClick={()=>{expandUpdates(true);setPanel('settings')}}>Aktualizacje</button>
+      <button onClick={()=>updates.ignore(updates.notification!.version)}>Później</button></div>
+    </div>}
     {work&&<Modal label="Analiza plików" close={()=>work.controller.abort()}>
       <div className="stack"><span role="status">{work.status}</span><button onClick={()=>work.controller.abort()}>Anuluj</button></div>
     </Modal>}
@@ -173,7 +180,7 @@ function Setup({initial,player,close,accept}:SetupProps){
         load={(plan,name)=>{set(plan);setCurrent(name);error('');refresh(n=>n+1);dismiss()}}/>
     </Modal>}
     {panel==='settings'&&<Modal label="Ustawienia" close={dismiss}>
-      <Settings plan={form} close={dismiss} save={(fade,seconds)=>{
+      <Settings updates={updates&&<UpdatePanel updates={updates} expanded={expandedUpdates}/>} plan={form} close={dismiss} save={(fade,seconds)=>{
         if(fade!==undefined)change({fade,fadeSeconds:seconds})
         refresh(n=>n+1);dismiss()
       }}/>
@@ -371,6 +378,7 @@ function App(){
   function discard(){clearSession();recover(null);restore(false);warn('')}
   const [player,setPlayer]=useState<Player|null>(null)
   const [warning,warn]=useState('')
+  const updates=useUpdates(!player&&!status)
   const [,redraw]=useState(0)
   const starting=useRef(false)
   useEffect(()=>{
@@ -391,7 +399,10 @@ function App(){
     abort.current=controller
     checking('Sprawdzam źródła…')
     warn('')
+    let armed=false
     try{
+      await partyLock(true)
+      if(controller.signal.aborted)return
       const ready=structuredClone(next)
       const pref=preferences()
       const fallback=pref.fallback===true
@@ -411,13 +422,16 @@ function App(){
       }
       releaseUnused(ready)
       if(!savePlan(p.queued??ready))warn('Nie udało się zapisać ustawień na tym urządzeniu.')
-      recover(null);restore(false);setPlayer(p);p.tick()
+      recover(null);restore(false);setPlayer(p);armed=true;p.tick()
     }catch(e){
       if(!controller.signal.aborted){
         const msg=e instanceof Error?e.message:String(e)
         recordIssue(msg);warn(msg)
       }
-    }finally{starting.current=false;checking('')}
+    }finally{
+      if(!armed)await partyLock(false).catch(()=>{})
+      starting.current=false;checking('')
+    }
   }
   function resumeSession(){
     if(!session)return
@@ -426,7 +440,7 @@ function App(){
     }else void start(session.plan,undefined,session)
   }
   return <main>
-    {player?<Live p={player} stop={async()=>{await player.stop();clearSession();const final=player.queued??player.plan;releaseUnused(final);setPlan(final);setPlayer(null)}}/>:
+    {player?<Live p={player} stop={async()=>{await player.stop();await partyLock(false).catch(()=>warn('Uruchom aplikację ponownie przed aktualizacją.'));clearSession();const final=player.queued??player.plan;releaseUnused(final);setPlan(final);setPlayer(null)}}/>:
       <>
       {session&&<section className="panel stack recovery">
         <h3>Przerwana impreza · {session.plan.styles[session.state.block.side].name}</h3>
@@ -434,7 +448,7 @@ function App(){
         <div className="row"><button onClick={discard}>{restoring?'Zacznij od początku':'Odrzuć zapis'}</button>
           {!restoring&&<button className="primary" onClick={resumeSession}>Odzyskaj sesję</button>}</div>
       </section>}
-      <Setup key={String(restoring)} initial={plan} accept={start}/>
+      <Setup key={String(restoring)} updates={updates} initial={plan} accept={start}/>
       {status&&<Modal label="Kontrola przed startem" close={()=>abort.current?.abort()}>
         <div className="stack"><h3>Kontrola przed startem</h3><span role="status">{status}</span>
         <button onClick={()=>abort.current?.abort()}>Anuluj start</button></div>
