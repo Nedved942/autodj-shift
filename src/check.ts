@@ -2,7 +2,8 @@ import {convertFileSrc} from '@tauri-apps/api/core'
 import {desktop,spotify} from './files.ts'
 import {recordIssue} from './history.ts'
 import {keyFor,validBpm} from './tempo.ts'
-import {measure} from './analysis.ts'
+import {prepareSound} from './analysis.ts'
+import type {SoundCache} from './sound.ts'
 import type {Plan,Track} from './schedule.ts'
 
 function probe(track:Track,signal:AbortSignal){
@@ -24,7 +25,7 @@ function probe(track:Track,signal:AbortSignal){
     audio.src=desktop?convertFileSrc(track.path):track.path
   })
 }
-export async function inspect(plan:Plan,signal:AbortSignal,status:(s:string)=>void,fallback:boolean){
+export async function inspect(plan:Plan,signal:AbortSignal,status:(s:string)=>void,fallback:boolean,cache:SoundCache,normalize:boolean){
   let notice='',unavailable=0
   if(plan.styles.some(s=>s.spotify)){
     const [state,title]=await spotify('read')
@@ -54,22 +55,21 @@ export async function inspect(plan:Plan,signal:AbortSignal,status:(s:string)=>vo
       notice='Brak dostępnych plików · '+s.name+'. Sprawdź folder i podłączone dyski.'
     }else if(bad.size)notice='Problemy z odczytem · '+s.name+' · '+bad.size+'. Sprawdź historię błędów.'
     const tempo=s.tempo
-    if(tempo?.mode==='bpm'){
-      const missing=s.tracks.filter(t=>!bad.has(t.path)&&!validBpm(tempo.bpms[keyFor(t)]))
-      let unknown=0
-      for(const [i,t] of missing.entries()){
-        if(signal.aborted)return ''
-        status('Sprawdzam BPM · '+s.name+' · '+(i+1)+' / '+missing.length)
-        const child=new AbortController(),abort=()=>child.abort()
-        signal.addEventListener('abort',abort)
-        const timer=setTimeout(abort,20000)
-        const bpm=await measure(t,child.signal).catch(()=>0)
-        clearTimeout(timer);signal.removeEventListener('abort',abort)
+    const needsBpm=(t:Track)=>tempo?.mode==='bpm'&&!validBpm(tempo.bpms[keyFor(t)])
+    const pending=s.tracks.filter(t=>!bad.has(t.path)&&(needsBpm(t)||normalize))
+    let unknown=0,unmeasured=0
+    for(const [i,t] of pending.entries()){
+      if(signal.aborted)return ''
+      status('Analizuję dźwięk · '+s.name+' · '+(i+1)+' / '+pending.length)
+      const bpm=await prepareSound(t,cache,signal,needsBpm(t))
+      if(tempo&&needsBpm(t)){
         if(bpm)tempo.bpms[keyFor(t)]=bpm
         else unknown++
       }
-      if(unknown)notice='Brak pomiaru BPM · '+unknown+' nagrań zagra w oryginalnym tempie.'
+      if(normalize&&!cache.get(t.path))unmeasured++
     }
+    if(unknown)notice='Brak pomiaru BPM · '+unknown+' nagrań zagra w oryginalnym tempie.'
+    if(unmeasured)notice='Bez wyrównania głośności · '+unmeasured+' nagrań w stylu '+s.name+'.'
   }
   if(unavailable&&(!fallback||unavailable===2))throw Error(notice)
   return notice

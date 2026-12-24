@@ -475,3 +475,82 @@ test('Spotify retries transient reads but stops after persistent loss of the med
   await tick();assert.equal(failures,1);assert.equal(calls.at(-1),'pause')
   assert.equal(calls.filter(s=>s==='play').length,1)
 })
+
+import {summarize,detectTempo,songEnvelope} from '../src/sound.ts'
+test('stereo peak envelope and gated RMS only attenuate, including with silent intros',()=>{
+  const loud=new Float32Array(12000).fill(.5)
+  const quiet=new Float32Array(12000).fill(.01)
+  const silent=new Float32Array(12000)
+  const a=summarize([loud,loud],12000)
+  assert.equal(a.peaks.length,160)
+  assert.equal(a.duration,1)
+  assert.equal(a.gain,10**(-18/20)/.5)
+  assert.equal(summarize([quiet],12000).gain,1)
+  assert.equal(summarize([silent],12000).gain,1)
+  const delayed=new Float32Array(36000)
+  delayed.set(loud,24000)
+  const b=summarize([new Float32Array(36000),delayed],12000)
+  assert.equal(b.peaks[0],0)
+  assert.equal(b.peaks[159],.5)
+  assert(Math.abs(b.gain-a.gain*Math.SQRT2)<.00001)
+  assert.equal(summarize([new Float32Array(100).fill(1)],12000).gain,10**(-12/20))
+})
+test('multi-window BPM ignores a misleading intro and detects rhythm in the right channel',()=>{
+  const rate=12000
+  const channel=new Float32Array(120*rate)
+  const window=(start,bpm)=>{
+    for(let i=start*rate;i<(start+24)*rate;i+=Math.round(60*rate/bpm))channel[i]=.7
+  }
+  window(9,96);window(48,75);window(86,75)
+  const stereo=[new Float32Array(channel.length),channel]
+  assert.equal(detectTempo(stereo,rate),75)
+  channel.fill(0,86*rate)
+  window(86,120)
+  assert.equal(detectTempo(stereo,rate),0)
+})
+test('song fades use media position, preserve the ending and respect short song length',()=>{
+  assert.equal(songEnvelope(0,Infinity,1,2),0)
+  assert.equal(songEnvelope(1,10,1,2),.5)
+  assert.equal(songEnvelope(9,10,1,2),.5)
+  assert.equal(songEnvelope(1,2,1,4),1)
+  assert.equal(songEnvelope(.8,20,.8,2),.5)
+  assert.equal(songEnvelope(10,10,1,2),0)
+  const {p,at}=scenario()
+  const a=p.deck.media
+  a.duration=60
+  p.normalize=true;p.songFade=2
+  p.sound.set(a.path,{gain:.5})
+  a.currentTime=59
+  p.setLevel(0,.8)
+  at(20)
+  assert.equal(a.volume,.2)
+  assert.equal(p.block.side,0)
+  a.onended()
+  assert.equal(p.block.side,1)
+  assert.equal(p.deck.media.volume,1)
+})
+test('Studio applies tempo without discarding queued changes or resetting the clock',()=>{
+  const {p}=scenario()
+  const queued=structuredClone(p.plan)
+  queued.styles[1].name='Updated'
+  queued.styles[0].tracks.push({path:'added',name:'added'})
+  queued.styles[0].tempo={...newTempo(),bpms:{added:134},factors:{added:.5}}
+  const end=p.block.end
+  p.apply(queued,end)
+  const a=p.deck.media
+  a.currentTime=37
+  const tempo={...newTempo(),mode:'bpm',target:75,bpms:{'0X':150,'0Y':70}}
+  p.setTempo(0,tempo)
+  assert.equal(a.playbackRate,1)
+  p.setTempo(0,{...tempo,target:72})
+  assert.equal(a.playbackRate,.96)
+  assert.equal(a.currentTime,37)
+  assert.equal(p.block.end,end)
+  assert.equal(p.queued.styles[0].tempo.target,72)
+  assert.equal(p.queued.styles[1].name,'Updated')
+  assert.equal(p.queued.styles[0].tempo.bpms.added,134)
+  assert.equal(p.queued.styles[0].tempo.factors.added,.5)
+  p.setTempo(1,tempo)
+  assert.equal(a.playbackRate,.96)
+  assert.equal(p.plan.styles[1].tempo.target,75)
+})

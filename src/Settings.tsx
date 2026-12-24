@@ -46,6 +46,19 @@ export function Settings({plan,close,save}:{plan:Plan;close:()=>void;save:(fade?
     <label className="fade"><input type="checkbox" checked={pref.recall} onChange={e=>set({...pref,recall:e.target.checked})}/>Po otwarciu przywracaj ostatnio uruchomiony plan</label>
     <label className="fade"><input type="checkbox" checked={pref.expanded} onChange={e=>set({...pref,expanded:e.target.checked})}/>Pokaż oś czasu od razu w widoku Live</label>
     <label className="fade"><input type="checkbox" checked={!!pref.fallback} onChange={e=>set({...pref,fallback:e.target.checked})}/>Po awarii całej kolejki lub seta z linku przejdź do drugiego stylu</label>
+    <details className="sound-options"><summary>Dźwięk plików lokalnych</summary>
+      <div className="stack">
+        <label className="fade"><input type="checkbox" checked={!!pref.normalize} onChange={e=>set({...pref,normalize:e.target.checked})}/>Wyrównuj głośność nagrań</label>
+        <small>Program ściszy głośniejsze pliki. Analiza przed startem potrwa dłużej. Limit to 12 minut i 100 MiB na plik.</small>
+        <label className="row">Przejścia między piosenkami
+          <select value={pref.songFade??0} onChange={e=>set({...pref,songFade:Number(e.target.value)})}>
+            <option value="0">Wyłączone</option>
+            {[1,2,3,4].map(n=><option key={n} value={n}>{n} s</option>)}
+          </select>
+        </label>
+        <small>Piosenka łagodnie cichnie do końca, a kolejna stopniowo nabiera głośności. Sety mają osobne ustawienie w planie.</small>
+      </div>
+    </details>
     <section className="stack">
       <h3>Nowa impreza</h3>
       <div className="row">{pref.minutes.map((n,i)=><label key={i}>Styl {i+1} <input type="number" aria-label={'Domyślne minuty '+(i+1)} min={1} max={180} value={n||''}
@@ -67,7 +80,7 @@ export function Settings({plan,close,save}:{plan:Plan;close:()=>void;save:(fade?
       {issues.length?<><ol className="issues">{issues.map((s,i)=><li key={i}>{s}</li>)}</ol>
         <button onClick={()=>{clearIssues();showIssues([])}}>Wyczyść historię</button></>:<small>Brak zarejestrowanych problemów.</small>}
     </details>
-    <small>AutoDJ Shift 0.6.0 · {desktop?'Windows':'Przeglądarka'} · Aktualizacje ręczne</small>
+    <small>AutoDJ Shift 0.7.0 · {desktop?'Windows':'Przeglądarka'} · Aktualizacje ręczne</small>
     {error&&<small role="alert">{error}</small>}
     <div className="row"><button onClick={()=>set(standard())}>Przywróć preferencje</button>
     <button className="primary" disabled={busy} onClick={commit}>Zapisz ustawienia</button></div>

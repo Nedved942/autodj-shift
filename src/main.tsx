@@ -1,4 +1,7 @@
 import {Guide} from './Guide.tsx'
+import {Waveform} from './Waveform.tsx'
+import {prepareSound} from './analysis.ts'
+import type {SoundCache} from './sound.ts'
 import {inspect} from './check.ts'
 import {recordIssue} from './history.ts'
 import {protect,interrupted,clearSession,sameQueue,type Session} from './session.ts'
@@ -130,12 +133,24 @@ function Setup({initial,player,close,accept}:SetupProps){
   const end=b?(adjusted?revisedEnd(form,b,now,manual):b.end):0
   const rows=problem||Number.isNaN(end)?[]:preview(form,b?{...b,end}:first(form,now))
   const change=(p:Partial<Plan>)=>{error('');set({...form,...p})}
-  const submit=()=>{
+  const [work,wait]=useState<{controller:AbortController;status:string}>()
+  const submit=async()=>{
     const msg=validate(form)
     if(msg){error(msg);return}
     if(player && !isFinite(player.block.end)){error('Ostatni blok już trwa. Zatrzymaj automat, aby ustawić nowy plan.');return}
     if(player && (opened!==player.block.index||player.state==='switching')){error('Właśnie zmienił się styl. Otwórz edycję ponownie.');return}
     if(Number.isNaN(end)){error('Wpisz poprawną godzinę przed kolejnym punktem planu.');return}
+    if(player?.normalize){
+      const pending=form.styles.flatMap(s=>s.link||s.spotify?[]:s.tracks).filter(t=>!player.sound.has(t.path))
+      const controller=new AbortController()
+      for(const [i,t] of pending.entries()){
+        wait({controller,status:'Analizuję dźwięk · '+(i+1)+' / '+pending.length})
+        await prepareSound(t,player.sound,controller.signal)
+        if(controller.signal.aborted){wait(undefined);return}
+      }
+      wait(undefined)
+      if(opened!==player.block.index||player.state==='switching'){error('Zmienił się styl. Otwórz edycję ponownie.');return}
+    }
     accept(form,end)
   }
   function timeField(i:number){
@@ -149,6 +164,9 @@ function Setup({initial,player,close,accept}:SetupProps){
       <button aria-label="Profile"  onClick={()=>setPanel('profiles')}><Library/>Profile{current&&<span className="clip profile-tag" title={current}>{current}</span>}</button>
       <button aria-label="Ustawienia" onClick={()=>setPanel('settings')}><Gear/><span>Ustawienia</span></button>
     </Header>}
+    {work&&<Modal label="Analiza plików" close={()=>work.controller.abort()}>
+      <div className="stack"><span role="status">{work.status}</span><button onClick={()=>work.controller.abort()}>Anuluj</button></div>
+    </Modal>}
     {panel==='guide'&&<Modal label="Instrukcja" close={dismiss}><Guide close={dismiss}/></Modal>}
     {panel==='profiles'&&<Modal label="Profile imprez" close={dismiss}>
       <Profiles plan={form} current={current} saved={setCurrent} close={dismiss}
@@ -237,13 +255,39 @@ function ChangeTime({p,close}:{p:Player;close:()=>void}){
 
 function Deck({p,i}:{p:Player;i:number}){
   const style=p.plan.styles[i],deck=p.decks[i],media=style.spotify?p.spotify:deck.media
-  const current=media?.currentTime||0,total=media?.duration||0
-  return <section className="card deck" data-i={i}>
+  const [editing,edit]=useState(false)
+  const track=!style.link&&!style.spotify?style.tracks[deck.index]:undefined
+  const info=track?p.sound.get(track.path):null
+  useEffect(()=>{
+    if(!track||p.sound.has(track.path))return
+    const controller=new AbortController()
+    void prepareSound(track,p.sound,controller.signal)
+    return ()=>controller.abort()
+  },[track,p])
+  const current=media?.currentTime||0,total=media?.duration||info?.duration||0
+  const active=p.block.side===i
+  const close=()=>edit(false)
+  return <section className="card deck" data-i={i} data-active={active}>
     <div className="flex"><div className="disc"/><div className="grow">
-      <div className="tag">{p.block.side===i?'Aktywny styl':'W kolejce'}</div><h2>{style.name}</h2>
-      <p className="clip">{style.spotify?p.spotify?.title||'Spotify Desktop':style.link?labelOf(style.link):style.tracks[deck.index].name}</p></div></div>
-    <progress max={total||1} value={current}/><div className="row"><time>{duration(current)}</time>
-      {tempoLabel(style)!=='Tempo'&&<small>{tempoLabel(style,style.tracks[deck.index])}</small>}<time>{total?duration(total):'—'}</time></div>
+      <div className="tag">{active?'Aktywny styl':'W kolejce'}</div><h2 className="clip">{style.name}</h2>
+      <p className="clip">{style.spotify?p.spotify?.title||'Spotify Desktop':style.link?labelOf(style.link):track?.name}</p></div>
+      {track&&<button className="studio-speed" aria-label={'Tempo · '+style.name} onClick={()=>edit(true)}>
+        <Gauge/>{tempoLabel(style)}</button>}
+    </div>
+    {editing&&track&&<Modal label={'Tempo · '+style.name} close={close}>
+      <TempoPanel style={style} close={close} save={tempo=>{
+        p.setTempo(i,tempo)
+        if(!savePlan(p.queued??p.plan))p.notice='Nie udało się zapisać ustawień tempa.'
+        close()
+      }}/>
+    </Modal>}
+    {info?<Waveform peaks={info.peaks} played={total?current/total:0} name={track!.name}/>:
+      <progress aria-label="Pozycja nagrania" max={total||1} value={current}/>}
+    <div className="row"><time>{duration(current)}</time>
+      {track&&<small className="deck-readout">
+        {tempoLabel(style)!=='Tempo'&&<span>{tempoLabel(style,track)}</span>}
+        {p.normalize&&<span>{info?'Korekta '+(20*Math.log10(info.gain)).toFixed(1).replace('.',',')+' dB':'Bez korekty'}</span>}
+      </small>}<time>{total?duration(total):'—'}</time></div>
     {!style.spotify&&(!style.link||provider(style.link.url)==='SoundCloud')&&
       <label className="level">Głośność<input aria-label={'Głośność · '+style.name} type="range" min={0} max={100} value={Math.round(deck.level*100)}
         onChange={e=>p.setLevel(i,Number(e.target.value)/100)}/><output>{Math.round(deck.level*100)}%</output></label>}
@@ -332,8 +376,9 @@ function App(){
   useEffect(()=>{
     if(!player)return
     const id=setInterval(()=>{player.tick();redraw(v=>v+1)},150)
+    const smooth=player.songFade?setInterval(()=>player.smoothSong(),40):undefined
     const release=protect(player)
-    return ()=>{clearInterval(id);release()}
+    return ()=>{clearInterval(id);clearInterval(smooth);release()}
   },[player])
   async function start(next:Plan,_end?:number,replay:Session|null=restoring?session:null){
     if(starting.current)return
@@ -348,11 +393,17 @@ function App(){
     warn('')
     try{
       const ready=structuredClone(next)
-      const fallback=preferences().fallback===true
-      const notice=await inspect(ready,controller.signal,checking,fallback)
+      const pref=preferences()
+      const fallback=pref.fallback===true
+      const sound:SoundCache=new Map()
+      const normalize=pref.normalize===true
+      const notice=await inspect(ready,controller.signal,checking,fallback,sound,normalize)
       if(controller.signal.aborted)return
       const p=new Player(ready,createMedia,()=>redraw(v=>v+1),Date.now,spotify,(link,side)=>new WidgetMedia(link,side))
       p.fallback=fallback
+      p.sound=sound
+      p.normalize=normalize
+      p.songFade=pref.songFade??0
       p.notice=notice
       if(replay){
         if(replay.queued&&!validate(replay.queued))p.queued=replay.queued

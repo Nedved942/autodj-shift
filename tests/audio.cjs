@@ -23,7 +23,7 @@ try{
  await p.addInitScript(()=>{
    const Native=Audio
    window.media=[]
-   window.Audio=class extends Native{constructor(src){super(src);window.media.push(this)}}
+   window.Audio=class extends Native{constructor(src){super(src);if(src)window.media.push(this)}}
    const original=Date.now.bind(Date);window.jump=0;Date.now=()=>original()+window.jump
  })
  await p.goto(pathToFileURL(path.resolve('portable/index.html')).href)

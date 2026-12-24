@@ -17,7 +17,8 @@ export function Guide({close}:{close:()=>void}){
         <li><b>Tempo</b> dopasowuje pliki do celu. Wpisz BPM lub przesuń suwak. W „Sprawdź utwory” popraw pomiar, np. ÷2 dla 140 → 70. Przy limicie ±20% zobaczysz osiągalne BPM.</li>
         <li><b>Kolejka</b> otworzy się po kliknięciu nazwy nagrania. Przeciągnij utwory lub włącz losowanie.</li>
         <li><b>Profile</b> zapisują konfigurację. Po imporcie z innego komputera wskaż pliki ponownie.</li>
-        <li><b>Studio</b> pokazuje oba odtwarzacze. W Live wybierz „Edytuj plan” i „Wprowadź zmiany”, żeby zastosować nowe tempo lub czas.</li>
+        <li><b>Studio</b> pokazuje oba odtwarzacze. Przy plikach lokalnych kliknij Tempo lub wartość BPM. „Zastosuj tempo” działa od razu. Kolor na fali pokazuje odtworzoną część pliku.</li>
+        <li><b>Dźwięk plików lokalnych</b> w Ustawieniach pozwala ściszać głośniejsze nagrania i łagodnie rozpoczynać oraz kończyć piosenki. Analiza obejmuje pliki do 12 minut i 100 MiB.</li>
         <li><b>Ustawienia</b> zawierają foldery, historię błędów i awaryjną zmianę stylu. Po przerwaniu sesji wybierz „Odzyskaj sesję”. Zakończ imprezę przez „Zatrzymaj”.</li>
       </ul>
     </details>

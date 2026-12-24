@@ -1,5 +1,6 @@
 import {recordIssue} from './history.ts'
-import {rateFor} from './tempo.ts'
+import {songEnvelope,type SoundCache} from './sound.ts'
+import {rateFor,keyFor,type Tempo} from './tempo.ts'
 import {Rotation} from './queue.ts'
 import type {Style} from './schedule.ts'
 import {SpotifyDeck, type Bridge} from './spotify.ts'
@@ -32,6 +33,9 @@ export type ResumeState={
   decks:{position:number;level:number;rotation:ReturnType<Rotation['snapshot']>}[]
 }
 export class Player {
+  sound:SoundCache=new Map()
+  normalize=false
+  songFade=0
   fallback=false
   notice=''
   private failed=new Set<string>()
@@ -131,6 +135,36 @@ export class Player {
     this.notify()
   }
 
+  setTempo(i:number,tempo:Tempo){
+    const s=this.plan.styles[i]
+    if(!s||s.link||s.spotify||this.state==='stopped')return
+    const update=(plan:Plan)=>{
+      const styles:Plan['styles']=[...plan.styles]
+      styles[i]={...styles[i],tempo}
+      return {...plan,styles}
+    }
+    this.plan=update(this.plan)
+    if(this.queued){
+      const pending=this.queued.styles[i].tempo
+      this.queued=update(this.queued)
+      const next=this.queued.styles[i]
+      // Preserve measurements for files added in an earlier pending edit.
+      if(pending){
+        const bpms={...tempo.bpms},factors={...tempo.factors}
+        const active=new Set(s.tracks.map(keyFor))
+        for(const track of next.tracks){
+          const key=keyFor(track)
+          if(active.has(key))continue
+          if(pending.bpms[key])bpms[key]=pending.bpms[key]
+          if(pending.factors?.[key])factors[key]=pending.factors[key]
+        }
+        next.tempo={...tempo,bpms,factors}
+      }
+    }
+    if(i===this.block.side)this.setRate()
+    this.notify()
+  }
+
   get rate(){return rateFor(this.style,this.style.tracks[this.deck.index])}
 
   private setRate(){
@@ -140,13 +174,25 @@ export class Player {
     audio.playbackRate=this.rate
   }
 
+  smoothSong(){
+    if(this.songFade&&this.state==='playing'&&!this.style.set&&!this.style.link&&!this.style.spotify)
+      this.applyVolume(this.now)
+  }
+
   private applyVolume(now:number){
     const audio=this.deck.media
     if(!audio)return
     const ms=(this.plan.fadeSeconds??3)*1000
     const gain=this.plan.fade&&this.style.set?
       Math.max(0,Math.min(1,(now-this.fadeStart)/ms,(this.block.end-now)/ms)):1
-    audio.volume=this.deck.level*gain
+    let level=this.deck.level*gain
+    if(!this.style.link&&!this.style.spotify){
+      const track=this.style.tracks[this.deck.index]
+      if(this.normalize)level*=this.sound.get(track.path)?.gain??1
+      if(this.songFade&&!this.style.set)
+        level*=songEnvelope(audio.currentTime,audio.duration||Infinity,this.rate,this.songFade)
+    }
+    if(audio.volume!==level)audio.volume=level
   }
 
   private play(){
