@@ -6,7 +6,7 @@
 
 AutoDJ Shift automatycznie zmienia dwa style muzyczne na jednej sali. Piosenki wybrzmiewają do końca, a długie sety wracają w miejscu pauzy.
 
-**0.6.0 · wydanie testowe** dla Windows x64 i przeglądarki. Dla obu stylów można wybrać pliki lokalne lub set z linku (SoundCloud i Mixcloud w wersji beta). Na Windows jeden styl może korzystać ze Spotify Desktop w wersji beta. Ustawienia są lokalne. Aplikacja nie wymaga konta AutoDJ Shift.
+**0.7.0 · wydanie testowe** dla Windows x64 i przeglądarki. Dla obu stylów można wybrać pliki lokalne lub set z linku (SoundCloud i Mixcloud w wersji beta). Na Windows jeden styl może korzystać ze Spotify Desktop w wersji beta. Ustawienia są lokalne. Aplikacja nie wymaga konta AutoDJ Shift.
 
 [Plan rozwoju](ROADMAP.md) · [Identyfikacja wizualna](BRAND.md) · [Praca z kodem](AGENTS.md)
 
@@ -16,7 +16,7 @@ AutoDJ Shift automatycznie zmienia dwa style muzyczne na jednej sali. Piosenki w
 2. W sekcji **Artifacts** pobierz **AutoDJ-Shift-Windows-x64**. Rozpakuj ZIP i uruchom plik kończący się na `-setup.exe`.
 3. Otwórz AutoDJ Shift z menu Start. Program korzysta z WebView2. Jeśli go brakuje, instalator może potrzebować internetu. Instalator testowy jest niepodpisany.
 
-**Aktualizacja z 0.5.0** · Zamknij aplikację i uruchom nowy instalator z tego samego konta Windows. Pozostaw dotychczasowy folder instalacji. Nie usuwaj danych aplikacji. Po aktualizacji sprawdź plan i dostęp do katalogów z muzyką. Aktualizacje w tej wersji są ręczne.
+**Aktualizacja z 0.6.0** · Zamknij aplikację i uruchom nowy instalator z tego samego konta Windows. Pozostaw dotychczasowy folder instalacji. Nie usuwaj danych aplikacji. Po aktualizacji sprawdź plan i dostęp do katalogów z muzyką. Aktualizacje w tej wersji są ręczne.
 
 Możesz również pobrać **AutoDJ-Shift-HTML** i otworzyć rozpakowany plik HTML w Edge lub Chrome. W tej wersji działają lokalne pliki audio i opcja „Set z linku”. Po odświeżeniu wczytaj zapisany folder lub wybierz pliki ponownie. Zachowaj plik HTML w tym samym miejscu, bo po zmianie adresu przeglądarka może nie widzieć poprzednich ustawień. Nie zamykaj karty podczas imprezy.
 
@@ -52,12 +52,23 @@ W **Profilach** kliknij ikonę pobierania przy zapisie. Plik JSON zawiera nazwy 
 ## Tempo i BPM
 
 1. Wskaż lokalne nagrania. Kliknij **Tempo** na wybranej karcie. Wpisz cel od 30 do 300 BPM lub użyj suwaka od 60 do 85 BPM z krokiem 1. Przed zatwierdzeniem możesz wybrać **Oryginalne tempo**. Ustawienie dotyczy całego stylu. Spotify i sety z linków zachowują własne tempo.
-2. **Sprawdź utwory** mierzy brakujące BPM i pokazuje osiągalne tempo dla wybranego celu. Pomiar wykorzystuje fragment do 60 sekund z plików od 8 sekund do 12 minut, do 100 MiB. Dla długiego seta wpisz BPM ręcznie, jeśli rytm jest stały. Bez znanego BPM program odtwarza oryginał.
+2. **Sprawdź utwory** mierzy brakujące BPM i pokazuje osiągalne tempo dla wybranego celu. Analiza obejmuje pliki od 8 sekund do 12 minut, do 100 MiB. Od 36 sekund program porównuje trzy fragmenty po 24 sekundy. W każdym wybiera kanał o większej energii. Gdy pomiary są rozbieżne, a różnicy nie tłumaczy podwójny rytm, możesz wpisać BPM samodzielnie. Dla długiego seta wpisz BPM ręcznie, jeśli rytm jest stały. Bez znanego BPM program odtwarza oryginał.
 3. Przy celu 70 BPM tryb **Auto** interpretuje pomiar 140 jako 70 BPM. Dla wyższych celów potrafi też podwoić za niski odczyt. To przybliżenie. Sprawdź wynik ze słuchu i wybierz **×1**, **÷2** lub **×2**, aby ustalić sposób liczenia rytmu. Samo przeliczenie pulsu nie zmienia dźwięku.
 4. Program dopasowuje prędkość z korekcją wysokości dźwięku do granicy ±20%. Przy celu 70 BPM i oryginale 100 BPM osiągnie 80 BPM. Przy celu 85 BPM i oryginale 60 BPM osiągnie 72 BPM. W Live widać rzeczywiste tempo po przeliczeniu.
 5. Wybierz **Zastosuj tempo**. Podczas imprezy użyj **Edytuj plan** i na końcu **Wprowadź zmiany**. Prędkość zmieni się bez restartu utworu. Czas na pasku pokazuje pozycję w pliku, a odliczanie do końca uwzględnia szybkość odtwarzania.
 
 Przy wczytaniu planu z 0.4.0 wcześniejsza stała zmiana procentowa zostanie wyłączona. Zapisane wartości BPM i cele w trybie BPM pozostaną dostępne. Sprawdź je przed pierwszą imprezą po aktualizacji.
+
+## Dźwięk w Studio
+
+W trakcie imprezy kliknij **Studio**. Na karcie z lokalnymi nagraniami wybierz **Tempo** albo wartość BPM. Ustaw cel i kliknij **Zastosuj tempo**. Zmiana obejmuje cały styl i działa od razu. Pozycja, godzina przełączenia i oczekujące zmiany kolejki zostają zachowane. **Anuluj** pozostawia poprzednie tempo. Przycisk pokazuje cel, a pod falą widać wynik dla pliku.
+
+Kolor fali pokazuje odtworzoną część nagrania. Dla źródeł zewnętrznych, plików powyżej 12 minut lub 100 MiB oraz przy braku danych pozostaje pasek postępu. Analiza odbywa się lokalnie i nie zmienia plików.
+
+Przed startem rozwiń **Ustawienia → Dźwięk plików lokalnych**. Obie opcje są domyślnie wyłączone. Zapisują się na urządzeniu niezależnie od profilu.
+
+- **Wyrównuj głośność nagrań** mierzy średni poziom sygnału w oknach po 400 ms, pomijając ciche fragmenty. Dla całego pliku program stosuje stałe tłumienie do 12 dB w kierunku −18 dBFS RMS. Ciche pliki zachowują swój poziom. To przybliżenie, a odczuwalna głośność nadal może się różnić. W Studio sprawdzisz korektę w dB. Suwak pozwala dodatkowo wyciszyć styl. Przy dużych kolejkach włącz analizę odpowiednio wcześnie.
+- **Przejścia między piosenkami** pozwalają wybrać 1–4 sekundy. Plik cichnie do faktycznego końca, następny stopniowo nabiera głośności. Nagrania nie nakładają się. Każda faza obejmuje najwyżej ćwierć długości utworu. Czas uwzględnia zmianę prędkości. Ręczne pominięcie przełącza utwór od razu. Sety mają osobne ustawienie w planie.
 
 ## Ciągłość muzyki i odzyskiwanie sesji
 
@@ -111,7 +122,9 @@ Testy logiki obejmują oba style startowe, kolejki, losowanie, głośność, prz
 
 [Prototyp projektowy](prototypes/AutoDJ-Shift-Live.html) pozostaje wcześniejszą makietą bez dźwięku. Testy obejmują pomiar BPM i jego korektę, odczyt poprzedniego formatu, przenoszenie profili, pomijanie błędnego pliku i odtworzenie pozycji po przerwaniu sesji.
 
-W 0.6.0 testy symulują też odczyt danych nagrania, osobne pozycje po odświeżeniu, odmowę przewijania i błędy komunikacji ze Spotify. Podczas prób z publicznymi setami odczytano dane nagrań i odebrano komunikaty z obu odtwarzaczy. Pełny odsłuch i wznowienie na rzeczywistych usługach wymagają sprawdzenia na komputerze organizatora.
+Od wersji 0.6.0 testy symulują też odczyt danych nagrania, osobne pozycje po odświeżeniu, odmowę przewijania i błędy komunikacji ze Spotify. Podczas prób z publicznymi setami odczytano dane nagrań i odebrano komunikaty z obu odtwarzaczy. Pełny odsłuch i wznowienie na rzeczywistych usługach wymagają sprawdzenia na komputerze organizatora.
+
+Testy 0.7.0 obejmują zmianę tempa w Studio bez ponownego startu, widoczną falę, korektę głośności i wyciszenie suwakiem, niezależne tempo obu kart, pomiar z różnymi kanałami oraz zachowanie końca piosenki. Próby na plikach testowych nie potwierdzają skuteczności pomiaru dla każdego gatunku. Przed imprezą sprawdź kilka własnych nagrań o różnej dynamice.
 
 ## Praca lokalna
 

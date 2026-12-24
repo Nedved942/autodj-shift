@@ -35,12 +35,16 @@ Przeczytaj [opis projektu](README.md), [plan rozwoju](ROADMAP.md) oraz [standard
 
 W wydaniu testowym przyjęto następujące zachowanie. Po przekroczeniu kilku godzin przełączenia pomijamy nieaktualne bloki. Po końcu pliku przechodzimy do kolejnego w zapętlonej kolejce. Po zatwierdzeniu godzina najbliższej zmiany oraz minuty aktywnego stylu od razu zmieniają bieżący licznik. Piosenka nadal wybrzmiewa do końca. Zmiany długości wyciszania oraz tempa plików lokalnych obowiązują od razu po zatwierdzeniu. Dostosuj licznik pozostałego czasu do prędkości odtwarzania. Zmiana tempa zachowuje pozycję i wysokość dźwięku. Gdy brakuje BPM, zachowaj oryginalną prędkość. Po przeliczeniu rytmu z uwzględnieniem ręcznej korekty ogranicz prędkość do zakresu 0,8–1,2 i wyświetl osiągnięte BPM. Na pierwszej karcie pozostaw wpisywanie celu i suwak 60–85 BPM co 1 BPM. Na drugiej pokaż weryfikację plików. Zachowuj zgodność z poprzednimi zapisami. Rozdziel ustawienia domyślne, ostatnio uruchomiony plan i nazwane profile. Nadpisanie profilu wymaga potwierdzenia. Pozostałe zmiany szkicu obowiązują od następnego przełączenia. Wybór stylu startowego musi działać we wszystkich trybach bez zamiany kart. Każdy styl ma własną kolejkę, rundę losowania i pozycję w secie. Nie modyfikuj plików na dysku przy operacjach na kolejce. Hybryda z opcją „Graj od razu” liczy kolejne pełne bloki od podanej godziny pierwszej zmiany. Przed zmianą tych reguł sprawdź scenariusze w `tests/player.test.mjs`.
 
+## Dźwięk
+
+W Studio przycisk „Zastosuj tempo” zatwierdza tylko tempo wybranego stylu, również gdy czekają zmiany planu. Zachowuj pozycję, godzinę przełączenia i pomiary dla nowych nagrań w kolejce. Wyrównanie poziomu i przejścia piosenek są opcjami lokalnymi, domyślnie wyłączonymi. Uwzględniaj suwak użytkownika przy każdej zmianie głośności. Do analizy używaj tylko lokalnych plików. Nie zapisuj przebiegów ani próbek audio w profilach.
+
 ## Niezawodność
 
 - Przy odzyskiwaniu sesji zachowuj kolejność losowania i pozycje lokalnych nagrań. Zwykłe zatrzymanie usuwa zapis awaryjny.
 - Nie zapętlaj prób przy niedostępności obu źródeł. Wyklucz równoległe odtwarzanie po niepotwierdzonej pauzie.
 - Profile do przeniesienia zawierają nazwy nagrań. Dostęp do plików wymaga wyboru ich na nowym urządzeniu.
-- Wdrożenie 0.6.0 testuje aktualizację z 0.5.0 w zadaniu oznaczonym `[upgrade-test]`. Do kolejnego wydania zaktualizuj w workflow identyfikator kompilacji, sumę kontrolną oraz nazwę kontrolki. Sprawdź dostępność poprzedniego instalatora.
+- Wdrożenie 0.7.0 testuje aktualizację z 0.6.0 w zadaniu oznaczonym `[upgrade-test]`. Do kolejnego wydania zaktualizuj w workflow identyfikator kompilacji, sumę kontrolną oraz nazwę kontrolki. Sprawdź dostępność poprzedniego instalatora.
 
 ## Weryfikacja zmian
 

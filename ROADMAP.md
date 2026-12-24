@@ -11,13 +11,15 @@
 | 0.3.0 | Foldery, kolejki, losowanie, pierwszy styl, długość wyciszenia | Wydano |
 | 0.4.0 | Tempo, profile imprez i ustawienia | Wydano |
 | 0.5.0 | Kontrola źródeł, odzyskiwanie sesji, przenoszenie profili, historia błędów, ochrona przed uśpieniem, nowy panel BPM i instrukcja. | Wydano |
-| **0.6.0** | **Spotify Desktop, SoundCloud i Mixcloud. Wznawianie setów po zamknięciu, obsługa słabej sieci, opisy, wyszukiwanie i ulubione w bibliotece.** | **Wersja testowa** |
-| 0.7.0 | Dźwięk. Dokładność BPM, regulacja w Studio, wyrównanie głośności, podgląd fali i przejścia dostępne dla danego źródła. | Następny etap |
-| 0.8.0 | Dystrybucja. Aktualizacje z GitHub Releases poza imprezą, kanały testowy i stabilny, podpisywanie wydań, strona pobierania. | Plan |
+| 0.6.0 | Spotify Desktop, SoundCloud i Mixcloud w wersji beta. Zapamiętywanie pozycji, obsługa słabej sieci i biblioteka setów. | Wydano |
+| **0.7.0** | **Pomiar BPM w kilku fragmentach, regulacja tempa i podgląd fali w Studio, wyrównanie głośności oraz przejścia między lokalnymi piosenkami.** | **Wersja testowa** |
+| 0.8.0 | Dystrybucja. Aktualizacje z GitHub Releases poza imprezą, kanały testowy i stabilny, podpisywanie wydań, strona pobierania. | Następny etap |
 | 0.9.0 | Próby podczas imprez. Stabilność, zużycie zasobów, różne ekrany, skróty, pełny ekran, ochrona przed przypadkowym zatrzymaniem i wybór licencji. | Plan |
 | 1.0.0 | Stabilna wersja na Windows 10 i 11, instrukcja i potwierdzona lista obsługiwanych źródeł. | Cel |
 
-**Do sprawdzenia w 0.6.0** · Na Windows wykonaj dwie pełne rotacje Spotify z każdym z serwisów. Sprawdź koniec utworu, powrót do seta po zamknięciu programu, krótką utratę sieci i ponowne otwarcie Spotify. Przy odmowie przewijania pozycja powinna pozostać zapisana do świadomego wyboru „Od początku”.
+**Próba dźwięku 0.7.0** · Sprawdź kilka utworów zouka i bachaty o znanym BPM. Porównaj ich głośność przy włączonej i wyłączonej korekcie. Zmień cel w Studio w połowie piosenki. Sprawdź pozycję, godzinę zmiany i zakończenie utworu przy włączonych przejściach.
+
+**Do sprawdzenia w integracjach beta** · Na Windows wykonaj dwie pełne rotacje Spotify z każdym z serwisów. Sprawdź koniec utworu, powrót do seta po zamknięciu programu, krótką utratę sieci i ponowne otwarcie Spotify. Przy odmowie przewijania pozycja powinna pozostać zapisana do świadomego wyboru „Od początku”.
 
 ## Warunki wydania 1.0
 
