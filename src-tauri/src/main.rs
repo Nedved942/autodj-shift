@@ -2,6 +2,8 @@
 
 #[cfg(windows)]
 mod spotify;
+#[cfg(windows)]
+mod updates;
 
 // Pulse the Windows system idle timer only while a session is armed.
 #[cfg(windows)]
@@ -21,7 +23,7 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_persisted_scope::init());
     #[cfg(windows)]
-    let builder = builder.invoke_handler(tauri::generate_handler![spotify::spotify, keep_awake]);
+    let builder = builder.invoke_handler(tauri::generate_handler![spotify::spotify, keep_awake, updates::check_update, updates::download_update, updates::install_update, updates::set_party]);
     builder
         .run(tauri::generate_context!())
         .expect("Nie udało się uruchomić AutoDJ Shift");

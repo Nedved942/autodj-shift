@@ -11,7 +11,26 @@ permissions:
   contents: read
 
 jobs:
+  native:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[native-check]')
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: cargo tree --manifest-path src-tauri/Cargo.toml --depth 0
+      - run: rustfmt --edition 2021 src-tauri/src/updates.rs
+      - uses: actions/upload-artifact@v6
+        with:
+          name: native-lock
+          path: |
+            src-tauri/Cargo.lock
+            src-tauri/src/updates.rs
+      - run: npm ci
+      - run: npm run build
+      - run: cargo test --release --locked --manifest-path src-tauri/Cargo.toml
   app:
+    if: "!contains(github.event.head_commit.message, '[native-check]')"
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
@@ -45,6 +64,7 @@ jobs:
         run: ./scripts/smoke-windows.ps1
 
   browser:
+    if: "!contains(github.event.head_commit.message, '[native-check]')"
     runs-on: windows-latest
     timeout-minutes: 10
     steps:
