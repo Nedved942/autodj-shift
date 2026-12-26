@@ -1,4 +1,4 @@
-export type Command='read'|'play'|'pause'|'park'|'next'
+export type Command='read'|'play'|'pause'|'park'|'next'|'previous'
 export type Snapshot=[string,string,number,number]
 export type Bridge=(action:Command)=>Promise<Snapshot>
 
@@ -29,7 +29,7 @@ export class SpotifyDeck {
   private fail:(message:string)=>void
   private due:()=>boolean
   private active=false
-  private nextRequested=false
+  private pending?:'previous'|'next'
   constructor(bridge:Bridge,now:()=>number,due:()=>boolean,end:()=>void,fail:(message:string)=>void) {
     this.bridge=bridge;this.now=now;this.due=due;this.end=end;this.fail=fail
   }
@@ -37,18 +37,20 @@ export class SpotifyDeck {
   pause(){
     this.active=false
     this.hint=''
-    this.nextRequested=false
+    this.pending=undefined
     const id=++this.generation
     this.busy=false
     return this.bridge('pause').catch(()=>{if(id===this.generation)this.fail('Sprawdź, czy Spotify jest wstrzymane.')})
   }
-  next(){
+  previous(){this.skip('previous')}
+  next(){this.skip('next')}
+  private skip(action:'next'|'previous'){
     if(!this.active)return
-    if(this.busy)this.nextRequested=true
-    else this.issue('next')
+    if(this.busy)this.pending=action
+    else this.issue(action)
   }
   poll(){if(this.active&&!this.busy&&this.now()-this.lastRead>=(this.due()?220:650))this.issue('read')}
-  private async issue(action:'play'|'next'|'read'){
+  private async issue(action:'play'|'next'|'previous'|'read'){
     const id=++this.generation
     let received=false
     this.busy=true
@@ -68,7 +70,7 @@ export class SpotifyDeck {
       const ended=status==='stopped'||(status==='paused'&&this.duration>0&&this.currentTime>=this.duration-1)
       if(action!=='play'&&this.due()&&(changed||ended)){
         this.active=false
-        this.nextRequested=false
+        this.pending=undefined
         await this.bridge(changed?'park':'pause')
         if(id===this.generation){this.title=title;this.currentTime=0;this.end()}
         return
@@ -92,15 +94,16 @@ export class SpotifyDeck {
       }
       this.hint=''
       this.active=false
-      this.nextRequested=false
+      this.pending=undefined
       this.fail(String(error instanceof Error?error.message:error))
       void this.bridge('pause').catch(()=>{})
     }finally{
       if(id===this.generation){
         this.busy=false
-        if(this.active&&this.nextRequested){
-          this.nextRequested=false
-          void this.issue('next')
+        if(this.active&&this.pending){
+          const pending=this.pending
+          this.pending=undefined
+          if(pending==='next'||!this.due())void this.issue(pending)
         }
       }
     }

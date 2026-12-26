@@ -554,3 +554,68 @@ test('Studio applies tempo without discarding queued changes or resetting the cl
   assert.equal(a.playbackRate,.96)
   assert.equal(p.plan.styles[1].tempo.target,75)
 })
+
+import {freshTimes,staleTime,suggestedTime,clock,duration} from '../src/schedule.ts'
+test('stale HH:mm cannot accidentally add 1382 minutes, midnight stays valid',()=>{
+  const now=start+58*minute
+  const fixed=plan('fixed')
+  assert(staleTime(fixed,now))
+  const safe=freshTimes(fixed,now)
+  assert.deepEqual(safe.times,['23:03','23:23','23:43','01:04'])
+  assert.equal(first(safe,now).from,now+5*minute)
+  const cfg={...plan('hybrid',10,20),firstChange:'22:00'}
+  assert.equal(freshTimes(cfg,now).firstChange,'23:08')
+  assert(Number.isNaN(revisedEnd(cfg,first(cfg,now),now,'22:00')))
+  assert.equal(staleTime({...cfg,firstChange:'00:05'},now),false)
+  assert.equal(clock(suggestedTime(start+118*minute,1)),'00:03')
+  assert.equal(duration(3601),'01:00:01')
+})
+test('previous retraces a shuffled round and does not change a deadline',()=>{
+  const cfg=plan()
+  cfg.styles[0].shuffle=true
+  cfg.styles[0].tracks.push({path:'0Z',name:'Z'})
+  const {p,at}=scenario(cfg)
+  const history=[p.deck.index],end=p.block.end
+  for(let n=0;n<11;n++){p.next();history.push(p.deck.index)}
+  for(const index of history.slice(0,-1).reverse()){p.previous();assert.equal(p.deck.index,index)}
+  for(const index of history.slice(1)){p.next();assert.equal(p.deck.index,index)}
+  assert.equal(p.block.end,end)
+  const last=p.deck.media
+  at(20);p.previous()
+  assert.equal(p.deck.media,last)
+})
+test('track override is immediate, survives pause and cannot leak to the next song',()=>{
+  const cfg=plan()
+  const t={...newTempo(),mode:'bpm',target:72,bpms:{'0X':120,'0Y':75}}
+  cfg.styles[0].tempo=t
+  const {p}=scenario(cfg)
+  assert.equal(p.rate,1)
+  assert.equal(matching(t,cfg.styles[0].tracks[0]).review,true)
+  const media=p.deck.media
+  media.currentTime=10
+  p.setTrackTempo(media,{...t,factors:{'0X':.5}})
+  assert.equal(media.playbackRate,1.2)
+  assert.equal(media.currentTime,10)
+  p.pause();p.resume()
+  assert.equal(p.rate,1.2)
+  p.setTrackTempo(media)
+  assert.equal(p.rate,1)
+  p.setTrackTempo(media,{...t,target:63,factors:{'0X':.5}})
+  assert.equal(p.rate,1.05)
+  p.next()
+  p.setTrackTempo(media,{...t,target:64})
+  assert.equal(p.rate,.96)
+  p.previous()
+  assert.equal(p.rate,1)
+  assert.equal(p.plan.styles[0].tempo,t)
+})
+test('Spotify queues previous behind an in-flight command',async()=>{
+  const actions=[]
+  const deck=new SpotifyDeck(async action=>{
+    actions.push(action)
+    return ['playing','Title',10,120]
+  },()=>0,()=>false,()=>{},assert.fail)
+  deck.play();deck.previous()
+  await new Promise(resolve=>setImmediate(resolve))
+  assert.deepEqual(actions,['play','previous'])
+})

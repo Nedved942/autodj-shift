@@ -81,11 +81,11 @@ export function TempoPanel({style,close,save}:{style:Style;close:()=>void;save:(
             <select disabled={running||!raw} aria-label={'Rytm · '+t.name} value={draft.factors?.[key]??0} onChange={e=>edit(t,raw,Number(e.target.value))}>
               <option value="0">Auto</option><option value="1">×1</option><option value="0.5">÷2</option><option value="2">×2</option>
             </select>
-            <small>{m?<>{m.result} BPM{m.limited&&<b>Limit {m.rate>1?'+':'−'}20%</b>}</>:'Oryginał'}</small>
+            <small>{m?.review?'Sprawdź rytm':m?<>{m.result} BPM{m.limited&&<b>Limit {m.rate>1?'+':'−'}20%</b>}</>:'Oryginał'}</small>
           </div>
         })}
       </div>:<small>Wybierz nagrania na karcie stylu, aby sprawdzić ich tempo.</small>}
-      <small>Auto dopasowuje rytm do celu, np. 140 → 70 BPM lub 60 → 120 BPM. Sprawdź wynik ze słuchu. Wybierz ×1, aby zachować wpisane BPM. Bez pomiaru plik zagra w oryginale.</small>
+      <small>Auto dopasowuje rytm do celu, np. 140 → 70 BPM lub 60 → 120 BPM. Jeśli automatyczne ÷2 wymaga przyspieszenia o ponad 10%, plik gra w oryginale. Potwierdź ÷2 ręcznie po sprawdzeniu rytmu. Wybierz ×1, aby zachować wpisane BPM. Bez pomiaru plik zagra w oryginale.</small>
       {!active&&<button disabled={running||!validBpm(target)} onClick={()=>choose(target)}>Ustaw {target} BPM</button>}
       </>}
     {progress&&<small role="status" className="clip">{progress}</small>}

@@ -154,6 +154,10 @@ fn state() -> Result<std::sync::MutexGuard<'static, State>, String> {
         .map_err(|_| "Uruchom aplikację ponownie.".to_string())
 }
 
+pub fn party_active() -> bool {
+    state().map(|s| s.party).unwrap_or(false)
+}
+
 #[tauri::command]
 pub fn set_party(active: bool) -> Result<(), String> {
     let mut s = state()?;

@@ -17,7 +17,9 @@ export function Guide({close}:{close:()=>void}){
         <li><b>Tempo</b> dopasowuje pliki do celu. Wpisz BPM lub przesuń suwak. W „Sprawdź utwory” popraw pomiar, np. ÷2 dla 140 → 70. Przy limicie ±20% zobaczysz osiągalne BPM.</li>
         <li><b>Kolejka</b> otworzy się po kliknięciu nazwy nagrania. Przeciągnij utwory lub włącz losowanie.</li>
         <li><b>Profile</b> zapisują konfigurację. Po imporcie z innego komputera wskaż pliki ponownie.</li>
-        <li><b>Studio</b> pokazuje oba odtwarzacze. Przy plikach lokalnych kliknij Tempo lub wartość BPM. „Zastosuj tempo” działa od razu. Kolor na fali pokazuje odtworzoną część pliku.</li>
+        <li><b>Studio</b> pokazuje oba odtwarzacze. Przy plikach lokalnych kliknij Tempo lub wartość BPM. „Zastosuj tempo” działa od razu. „Tylko ten utwór” zmienia tempo bieżącego odtworzenia. Przy „Sprawdź rytm” zweryfikuj BPM pliku i wybierz ×1, ÷2 albo ×2. Bez potwierdzenia dużego przyspieszenia po automatycznym ÷2 utwór gra w oryginale.</li>
+        <li><b>Ekran dla sali</b> otwiera okno bez tytułów utworów. Przeciągnij je na drugi ekran i powiększ. Dwuklik przełącza pełny ekran.</li>
+        <li><b>Praca w tle w Windows</b> · podczas imprezy krzyżyk minimalizuje główne okno. Wróć z paska zadań i zatrzymaj automat, aby zakończyć program.</li>
         <li><b>Dźwięk plików lokalnych</b> w Ustawieniach pozwala ściszać głośniejsze nagrania i łagodnie rozpoczynać oraz kończyć piosenki. Analiza obejmuje pliki do 12 minut i 100 MiB.</li>
         <li><b>Aktualizacje</b> w Ustawieniach aplikacji na Windows pozwalają wybrać kanał i pobrać nową wersję. Instalację rozpocznij po zatrzymaniu automatu.</li>
         <li><b>Ustawienia</b> zawierają foldery, historię błędów i awaryjną zmianę stylu. Po przerwaniu sesji wybierz „Odzyskaj sesję”. Zakończ imprezę przez „Zatrzymaj”.</li>

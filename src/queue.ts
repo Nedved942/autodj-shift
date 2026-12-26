@@ -32,6 +32,8 @@ export class Rotation {
   private shuffle:boolean
   private order:number[]=[]
   private cursor=0
+  private past:number[][]=[]
+  private future:number[][]=[]
 
   constructor(style:Style,keep?:number){
     this.size=style.tracks.length
@@ -62,13 +64,32 @@ export class Rotation {
     if(!state||!Array.isArray(state.order)||state.order.length!==this.size||
       !Number.isInteger(state.cursor)||state.cursor<0||state.cursor>=this.size||
       new Set(state.order).size!==this.size||state.order.some(i=>!Number.isInteger(i)||i<0||i>=this.size))return
+    this.past=[]
+    this.future=[]
     this.order=state.order.slice()
     this.cursor=state.cursor
   }
   get index(){return this.order[this.cursor]??0}
   get position(){return this.cursor+1}
+  // Retain recent shuffle rounds so back/forward retraces the same songs.
+  previous(){
+    if(!this.size)return
+    if(this.cursor>0){this.cursor--;return}
+    if(this.shuffle&&this.future.length<8){
+      this.future.push(this.order)
+      this.order=this.past.pop()??this.order.slice()
+    }
+    this.cursor=this.size-1
+  }
   advance(){
     const prev=this.index
-    if(++this.cursor>=this.size)this.refill(prev)
+    if(++this.cursor<this.size)return
+    if(this.shuffle){
+      this.past.push(this.order)
+      if(this.past.length>8)this.past.shift()
+      const next=this.future.pop()
+      if(next){this.cursor=0;this.order=next;return}
+    }
+    this.refill(prev)
   }
 }

@@ -22,8 +22,12 @@ export function matching(t:Tempo,track:Track){
   const scale=factor===1||factor===.5||factor===2?factor:auto
   const source=raw*scale
   const requested=t.target/source
-  const rate=clampRate(requested)
-  return {raw,source,rate,result:round(source*rate),limited:requested!==rate,scale,automatic:!factor&&auto!==1}
+  const automatic=!factor&&auto!==1
+  // Ambiguous half-time estimates can turn an intended slowdown into a
+  // large acceleration. Let the DJ confirm ÷2 before making that jump.
+  const review=automatic&&scale===.5&&requested>1.10
+  const rate=review?1:clampRate(requested)
+  return {raw,source,rate,result:round(source*rate),limited:!review&&requested!==rate,scale,automatic,review}
 }
 export function rateFor(style:Style,track?:Track){
   const tempo=style.tempo
@@ -35,7 +39,7 @@ export function tempoLabel(style:Style,track?:Track){
   if(t?.mode!=='bpm'||style.link||style.spotify)return 'Tempo'
   if(!track)return t.target+' BPM'
   const m=matching(t,track)
-  return m?m.result+' BPM'+(m.limited?' · limit':''):'Oryginał'
+  return m?.review?'Oryginał':m?m.result+' BPM'+(m.limited?' · limit':''):'Oryginał'
 }
 
 // Measure periodic changes in bass and broadband energy at 200 samples/s.

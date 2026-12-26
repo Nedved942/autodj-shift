@@ -19,7 +19,8 @@ export const clock = (at: number) => Number.isFinite(at)
 export function duration(seconds: number) {
   if (!Number.isFinite(seconds)) return '—'
   const value = Math.max(0, Math.ceil(seconds))
-  return [Math.floor(value / 60), value % 60].map(n => String(n).padStart(2, '0')).join(':')
+  const parts=value>=3600?[Math.floor(value/3600),Math.floor(value/60)%60,value%60]:[Math.floor(value/60),value%60]
+  return parts.map(n => String(n).padStart(2, '0')).join(':')
 }
 
 function localTime(time: string, day: number) {
@@ -108,8 +109,35 @@ export function revisedEnd(plan:Plan,b:Block,now:number,manual?:string) {
   if(manual!==undefined){
     if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(manual))return NaN
     const end=nextClock(manual,now)
+    if(rolledOver(end,now))return NaN
     if(plan.mode==='fixed' && end>=following(plan,b,b.end).end)return NaN
     return end
   }
   return plan.mode==='fixed'?b.end:(plan.mode==='blocks'?b.from:b.planned)+plan.styles[b.side].minutes*minute
+}
+
+// A past wall-clock time usually means stale input, except around midnight.
+// Today's later starts (including tonight) remain valid.
+function rolledOver(at:number,now:number){
+  return at-now>12*60*minute&&new Date(at).toDateString()!==new Date(now).toDateString()
+}
+export function staleTime(plan:Plan,now:number){
+  if(plan.mode==='blocks')return false
+  const b=first(plan,now)
+  return rolledOver(plan.mode==='hybrid'&&plan.firstChange!==undefined?b.end:b.from,now)
+}
+export const suggestedTime=(now:number,minutes=5)=>Math.ceil(now/minute)*minute+Math.max(5,minutes)*minute
+export function freshTimes(plan:Plan,now:number){
+  if(plan.mode==='blocks')return plan
+  const immediate=plan.mode==='hybrid'&&plan.firstChange!==undefined
+  const b=first(plan,now)
+  if(immediate){
+    if(b.end>now&&!staleTime(plan,now))return plan
+    return {...plan,firstChange:clock(suggestedTime(now,plan.styles[b.side].minutes))}
+  }
+  if(b.from>now&&!staleTime(plan,now))return plan
+  const start=localTime(plan.times[0],now)
+  const delta=suggestedTime(now)-start
+  if(!Number.isFinite(delta))return plan
+  return {...plan,times:plan.times.map(t=>clock(localTime(t,now)+delta))}
 }

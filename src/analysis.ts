@@ -37,8 +37,9 @@ async function decode(track:Track,signal:AbortSignal){
 export async function measure(track:Track,signal:AbortSignal,cache?:SoundCache,bpm=true){
   const audio=await decode(track,signal)
   if(!audio)return 0
-  if(cache)cache.set(track.path,summarize(audio.channels,audio.rate))
-  return bpm?detectTempo(audio.channels,audio.rate):0
+  const result=bpm?detectTempo(audio.channels,audio.rate):undefined
+  if(cache)cache.set(track.path,{...summarize(audio.channels,audio.rate),bpm:result})
+  return result??0
 }
 
 export async function prepareSound(track:Track,cache:SoundCache,signal:AbortSignal,bpm=false){

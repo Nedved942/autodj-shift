@@ -1,4 +1,5 @@
 import {useUpdates,UpdatePanel,partyLock} from './Updates.tsx'
+import {Audience,AudienceButton,audienceId} from './Audience.tsx'
 import {Guide} from './Guide.tsx'
 import {Waveform} from './Waveform.tsx'
 import {prepareSound} from './analysis.ts'
@@ -7,7 +8,9 @@ import {inspect} from './check.ts'
 import {recordIssue} from './history.ts'
 import {protect,interrupted,clearSession,sameQueue,type Session} from './session.ts'
 import {TempoPanel} from './TempoPanel.tsx'
-import {tempoLabel} from './tempo.ts'
+import {TrackTempo} from './TrackTempo.tsx'
+import type {Media} from './player.ts'
+import {tempoLabel,keyFor,matching,round} from './tempo.ts'
 import {Profiles} from './Profiles.tsx'
 import {Settings} from './Settings.tsx'
 import {preferences} from './preferences.ts'
@@ -17,11 +20,11 @@ import {labelOf,playTime,positionOf,remember} from './library.ts'
 import {SetPicker,Cover} from './SetPicker.tsx'
 import {WidgetMedia} from './widget.ts'
 import {provider} from './links.ts'
-import {revisedEnd,minute,sideAt} from './schedule.ts'
+import {freshTimes,staleTime,suggestedTime,revisedEnd,minute,sideAt} from './schedule.ts'
 import favicon from '../assets/brand/Ikony/Shift-Waves.svg?inline'
 import {useEffect,useRef,useState, type ReactNode} from 'react'
 import {createRoot} from 'react-dom/client'
-import {AudioLines,CalendarClock,Check,ChevronRight,Info,ListMusic,Minus,Pause,PenLine,Play,Plus,SkipForward,Square,X} from 'lucide-react'
+import {AudioLines,CalendarClock,Check,ChevronRight,Info,ListMusic,Minus,Pause,PenLine,Play,Plus,SkipBack,SkipForward,Square,X} from 'lucide-react'
 import logo from '../assets/brand/Logo/AutoDJ-Shift-skrot.svg'
 import {Player} from './player.ts'
 import {clock,duration,first,preview,validate,type Block,type Plan,type Style} from './schedule.ts'
@@ -118,7 +121,7 @@ function StyleCard({style,index,change,editing,starts,choose}:{starts:boolean;ch
 
 type SetupProps={updates?:ReturnType<typeof useUpdates>;initial:Plan;player?:Player;close?:()=>void;accept:(p:Plan,end:number)=>void}
 function Setup({initial,player,close,accept,updates}:SetupProps){
-  const [form,set]=useState(initial)
+  const [form,set]=useState(()=>player?initial:freshTimes(initial,Date.now()))
   const [expandedUpdates,expandUpdates]=useState(false)
   const [panel,setPanel]=useState<'profiles'|'settings'|'guide'|null>(null)
   const [current,setCurrent]=useState('')
@@ -139,6 +142,11 @@ function Setup({initial,player,close,accept,updates}:SetupProps){
   const submit=async()=>{
     const msg=validate(form)
     if(msg){error(msg);return}
+    if(!player&&staleTime(form,Date.now())){
+      set(freshTimes(form,Date.now()))
+      error('Podana godzina już minęła. Sprawdź proponowany termin i zatwierdź ponownie.')
+      return
+    }
     if(player && !isFinite(player.block.end)){error('Ostatni blok już trwa. Zatrzymaj automat, aby ustawić nowy plan.');return}
     if(player && (opened!==player.block.index||player.state==='switching')){error('Właśnie zmienił się styl. Otwórz edycję ponownie.');return}
     if(Number.isNaN(end)){error('Wpisz poprawną godzinę przed kolejnym punktem planu.');return}
@@ -152,6 +160,9 @@ function Setup({initial,player,close,accept,updates}:SetupProps){
       }
       wait(undefined)
       if(opened!==player.block.index||player.state==='switching'){error('Zmienił się styl. Otwórz edycję ponownie.');return}
+    }
+    if(player&&manual!==undefined&&Number.isNaN(revisedEnd(form,player.block,player.now,manual))){
+      error('Podana godzina już minęła. Wybierz nową godzinę.');return
     }
     accept(form,end)
   }
@@ -177,7 +188,7 @@ function Setup({initial,player,close,accept,updates}:SetupProps){
     {panel==='guide'&&<Modal label="Instrukcja" close={dismiss}><Guide close={dismiss}/></Modal>}
     {panel==='profiles'&&<Modal label="Profile imprez" close={dismiss}>
       <Profiles plan={form} current={current} saved={setCurrent} close={dismiss}
-        load={(plan,name)=>{set(plan);setCurrent(name);error('');refresh(n=>n+1);dismiss()}}/>
+        load={(plan,name)=>{set(freshTimes(plan,Date.now()));setCurrent(name);error('');refresh(n=>n+1);dismiss()}}/>
     </Modal>}
     {panel==='settings'&&<Modal label="Ustawienia" close={dismiss}>
       <Settings updates={updates&&<UpdatePanel updates={updates} expanded={expandedUpdates}/>} plan={form} close={dismiss} save={(fade,seconds)=>{
@@ -201,14 +212,14 @@ function Setup({initial,player,close,accept,updates}:SetupProps){
     <section className="panel stack">
       <div className="row"><h2>Harmonogram</h2>
       <div className="switch">{(Object.keys(modes) as Plan['mode'][]).map(m=>
-        <button key={m} disabled={!!player} aria-pressed={form.mode===m} onClick={()=>change({mode:m})}>{modes[m]}</button>)}</div>
+        <button key={m} disabled={!!player} aria-pressed={form.mode===m} onClick={()=>change(freshTimes({...form,mode:m},Date.now()))}>{modes[m]}</button>)}</div>
       </div>
       {b?<div className="row timing">
         <label>Najbliższa zmiana<input type="time" aria-label="Najbliższa zmiana" value={manual??clock(end)} onChange={e=>{setManual(e.target.value);error('')}}/></label>
         <small>{boundaryHint(now,end,!!player?.style.set)}</small>
       </div>:form.mode==='hybrid'&&<div className="row timing">
-        <div className="switch"><button aria-pressed={!autoStart} onClick={()=>{change({firstChange:undefined})}}>Start o godzinie</button>
-        <button aria-pressed={autoStart} onClick={()=>{change({firstChange:clock(now+form.styles[sideAt(form,0)].minutes*minute)})}}>Graj od razu</button></div>
+        <div className="switch"><button aria-pressed={!autoStart} onClick={()=>{change(freshTimes({...form,firstChange:undefined},Date.now()))}}>Start o godzinie</button>
+        <button aria-pressed={autoStart} onClick={()=>{change({firstChange:clock(suggestedTime(Date.now(),form.styles[sideAt(form,0)].minutes))})}}>Graj od razu</button></div>
         {autoStart?<label>Pierwsza zmiana<input type="time" aria-label="Pierwsza zmiana" value={form.firstChange??''} onChange={e=>change({firstChange:e.target.value})}/></label>
           :<label>Start {timeField(0)}</label>}
       </div>}
@@ -237,12 +248,13 @@ function boundaryHint(now:number,end:number,set:boolean){
 
 function ChangeTime({p,close}:{p:Player;close:()=>void}){
   const [index]=useState(p.block.index)
-  const [time,setTime]=useState(clock(Math.max(p.now,p.block.end)))
+  const [time,setTime]=useState(()=>clock(p.block.end>p.now?p.block.end:suggestedTime(p.now)))
   const now=p.now
   const target=revisedEnd(p.queued??p.plan,p.block,now,time)
   const stale=index!==p.block.index||p.state==='switching'
   function apply(end:number){
     if(stale||!Number.isFinite(end))return
+    if(end>now&&end<p.now){setTime(clock(suggestedTime(p.now)));return}
     p.apply(p.queued??p.plan,end)
     close()
   }
@@ -250,11 +262,11 @@ function ChangeTime({p,close}:{p:Player;close:()=>void}){
     <div className="row"><h2>Najbliższa zmiana</h2><button aria-label="Zamknij" onClick={close}><X/></button></div>
     <p>{p.style.name} → {(p.queued??p.plan).styles[1-p.block.side].name}</p>
     <div className="flex change-time">
-      <button aria-label="5 minut wcześniej" onClick={()=>setTime(clock(Math.max(now,target-5*minute)))}>−5 min</button>
+      <button aria-label="5 minut wcześniej" disabled={target<=suggestedTime(now)} onClick={()=>setTime(clock(Math.max(suggestedTime(now),Number.isFinite(target)?target-5*minute:0)))}>−5 min</button>
       <input type="time" aria-label="Najbliższa zmiana" value={time} onChange={e=>setTime(e.target.value)}/>
       <button aria-label="5 minut później" onClick={()=>setTime(clock((Number.isFinite(target)?target:now)+5*minute))}>+5 min</button>
     </div>
-    <p role={stale||!Number.isFinite(target)?'alert':undefined}>{stale?'Styl już się zmienił. Otwórz okno ponownie.':Number.isFinite(target)?boundaryHint(now,target,p.style.set):'Wybierz godzinę przed kolejnym punktem planu.'}</p>
+    <p role={stale||!Number.isFinite(target)?'alert':undefined}>{stale?'Styl już się zmienił. Otwórz okno ponownie.':Number.isFinite(target)?boundaryHint(now,target,p.style.set):'Wybierz przyszłą godzinę przed kolejnym punktem planu.'}</p>
     <div className="row"><button disabled={stale} onClick={()=>apply(now)}>{p.style.set?'Zmień teraz':'Po tym utworze'}</button>
       <button className="primary" disabled={stale||!Number.isFinite(target)} onClick={()=>apply(target)}>Wprowadź zmiany</button></div>
   </Modal>
@@ -265,12 +277,17 @@ function Deck({p,i}:{p:Player;i:number}){
   const [editing,edit]=useState(false)
   const track=!style.link&&!style.spotify?style.tracks[deck.index]:undefined
   const info=track?p.sound.get(track.path):null
+  const [selected,select]=useState<Media|null>(null)
+  const adjusted=p.block.side===i?p.effective:style
+  const original=track?adjusted.tempo?.bpms[keyFor(track)]||style.tempo?.bpms[keyFor(track)]||info?.bpm||0:0
+  const result=track&&adjusted.tempo?.mode==='bpm'?matching(adjusted.tempo,track):undefined
+  useEffect(()=>{if(selected!==deck.media)select(null)},[selected,deck.media])
   useEffect(()=>{
-    if(!track||p.sound.has(track.path))return
+    if(!track||info===null||(info&&(original||info.bpm!==undefined)))return
     const controller=new AbortController()
-    void prepareSound(track,p.sound,controller.signal)
+    void prepareSound(track,p.sound,controller.signal,!original)
     return ()=>controller.abort()
-  },[track,p])
+  },[track,p,original,info])
   const current=media?.currentTime||0,total=media?.duration||info?.duration||0
   const active=p.block.side===i
   const close=()=>edit(false)
@@ -288,11 +305,17 @@ function Deck({p,i}:{p:Player;i:number}){
         close()
       }}/>
     </Modal>}
+    {selected&&selected===deck.media&&track&&active&&<Modal label="Tempo utworu" close={()=>select(null)}>
+      <TrackTempo p={p} media={selected} track={track} original={original} close={()=>select(null)}/>
+    </Modal>}
     {info?<Waveform peaks={info.peaks} played={total?current/total:0} name={track!.name}/>:
       <progress aria-label="Pozycja nagrania" max={total||1} value={current}/>}
     <div className="row"><time>{duration(current)}</time>
       {track&&<small className="deck-readout">
-        {tempoLabel(style)!=='Tempo'&&<span>{tempoLabel(style,track)}</span>}
+        <span>Oryginał {original?original+' BPM':info===undefined?'…':'—'}
+          {result&&result.scale!==1&&' · '+(result.automatic?'Auto ':'')+(result.scale===.5?'÷2':'×2')+' → '+round(result.source)}
+          {result?.review?' · Sprawdź rytm':result?(active?' · Gra ':' · Cel ')+tempoLabel(adjusted,track):''}</span>
+        {active&&deck.media&&<button className="track-speed" onClick={()=>select(deck.media)}><PenLine/>{deck.override?'Zmień tempo utworu':'Tylko ten utwór'}</button>}
         {p.normalize&&<span>{info?'Korekta '+(20*Math.log10(info.gain)).toFixed(1).replace('.',',')+' dB':'Bez korekty'}</span>}
       </small>}<time>{total?duration(total):'—'}</time></div>
     {!style.spotify&&(!style.link||provider(style.link.url)==='SoundCloud')&&
@@ -303,14 +326,15 @@ function Deck({p,i}:{p:Player;i:number}){
 
 function Live({p,stop}:{p:Player;stop:()=>void}){
   const [studio,view]=useState(false),[expanded,expand]=useState(()=>preferences().expanded)
+  const [guide,showGuide]=useState(false)
   const [changing,changeTime]=useState(false)
   const [editing,edit]=useState(false),[confirm,ask]=useState(false)
   const b=p.block,i=b.side,style=p.style,audio=style.spotify?p.spotify:p.deck.media
   const nextPlan=p.queued??p.plan
   const rows=preview(nextPlan,b)
   const scheduled=p.state==='scheduled', paused=p.state==='paused',failed=p.state==='error'
-  const remaining=audio&&Number.isFinite(audio.duration)?(audio.duration-audio.currentTime)/p.rate:NaN
-  const tempo=tempoLabel(style,style.tracks[p.deck.index])
+  const remaining=audio&&audio.duration>0&&Number.isFinite(audio.duration)?(audio.duration-audio.currentTime)/p.rate:NaN
+  const tempo=tempoLabel(p.effective,style.tracks[p.deck.index])
   const count=scheduled?(b.from-p.now)/1000:p.waiting?remaining:(b.end-p.now)/1000
   const title=scheduled?'Do startu':p.waiting?'Do końca utworu':Number.isFinite(b.end)?'Do zmiany':'Ostatni blok'
   const info=p.waiting?'Czekam na koniec utworu'+(Number.isFinite(remaining)?' · ok. '+clock(p.now+remaining*1000):''):
@@ -319,9 +343,16 @@ function Live({p,stop}:{p:Player;stop:()=>void}){
   const status=p.loading?'Ładowanie seta':switching?'Wstrzymuję set':scheduled?'Oczekiwanie na start':failed?'Błąd odtwarzania':paused?'Pauza':'Automat aktywny'
   const nextStyle=nextPlan.styles[1-i]
   const percent=Number.isFinite(b.end)?Math.min(100,Math.max(0,(p.now-b.from)/(b.end-b.from)*100)):0
-  const counter=<div className="counter"><small>{title}</small><strong>{duration(count)}</strong><small>Plan {clock(scheduled?b.from:b.end)}</small></div>
+  const counter=<div className="counter"><small>{title}</small><strong className={count>=3600?'long':''}>{duration(count)}</strong><small>Plan {clock(scheduled?b.from:b.end)}</small></div>
   return <>
-    <Header status={status}><div className="switch"><button aria-pressed={!studio} onClick={()=>view(false)}>Live</button><button aria-pressed={studio} onClick={()=>view(true)}>Studio</button></div><time>{clock(Date.now())}</time></Header>
+    {guide&&<Modal label="Instrukcja" close={()=>showGuide(false)}><Guide close={()=>showGuide(false)}/></Modal>}
+    <Header status={status}>
+      <AudienceButton screen={{side:i,style:style.name,next:rows.length>1?nextStyle.name:'',
+        plan:scheduled?'Start '+clock(b.from):isFinite(b.end)?'Planowana zmiana '+clock(b.end):'',
+        status:scheduled?'Pierwszy styl':paused||failed?'Przerwa':switching?'Zmiana stylu':p.loading?'Za chwilę':'Teraz gra',
+        progress:percent||0,title,time:duration(count)}}/>
+      {studio&&<button aria-label="Instrukcja" title="Instrukcja" onClick={()=>showGuide(true)}><BookOpen/><span>Instrukcja</span></button>}
+      <div className="switch"><button aria-pressed={!studio} onClick={()=>view(false)}>Live</button><button aria-pressed={studio} onClick={()=>view(true)}>Studio</button></div><time>{clock(Date.now())}</time></Header>
     <div className={'stack '+(expanded?'expanded':'')}>
       {studio?<div className="studio"><div className="stack"><Deck p={p} i={0}/><Deck p={p} i={1}/></div>
         <div className="panel stack">{counter}<p>{info}</p><h2>Plan zmian</h2><Timeline rows={rows} plan={nextPlan} player={p}/></div></div>:<>
@@ -335,6 +366,7 @@ function Live({p,stop}:{p:Player;stop:()=>void}){
         {expanded&&<section className="panel stack timeline"><div className="row"><h3>Oś czasu</h3><small>{b.from-b.planned>=1000?'Plan '+clock(b.planned)+' · start '+clock(b.from):'Planowane godziny'}</small></div>
         <Timeline rows={rows} plan={nextPlan} player={p}/></section>}
       </>}
+      {studio&&p.bpmNotice&&!failed&&<div className="row notice" role="status">{p.bpmNotice}<button aria-label="Ukryj komunikat BPM" onClick={()=>p.bpmNotice=''}><X/></button></div>}
       {p.notice&&!failed&&<div className="row notice" role="status">{p.notice}<button aria-label="Ukryj komunikat" onClick={()=>p.notice=''}><X/></button></div>}
       {failed&&<p role="alert">{p.error}</p>}
       {p.connectionHint&&<small className="connection" role="status">{p.connectionHint}</small>}
@@ -346,6 +378,7 @@ function Live({p,stop}:{p:Player;stop:()=>void}){
           else p.error='Nie udało się usunąć zapisanej pozycji.'
         }}>Od początku</button>}
         {style.link&&failed&&isFinite(b.end)&&<button onClick={()=>p.skipUnavailableSet()}>Pomiń set</button>}
+        {!style.link&&!failed&&(!style.set||style.tracks.length>1)&&<button disabled={paused||p.waiting} title="Poprzedni utwór" aria-label="Poprzedni utwór" onClick={()=>p.previous()}><SkipBack/></button>}
         {(!style.link&&!(style.spotify&&failed)&&(!style.set||failed||style.tracks.length>1))&&<button disabled={paused} onClick={()=>p.next()}><SkipForward/>Następny utwór</button>}</>}
         {!studio&&<button aria-expanded={expanded} onClick={()=>expand(!expanded)}><CalendarClock/>Oś czasu</button>}
         {!scheduled&&!switching&&isFinite(b.end)&&<button onClick={()=>changeTime(true)}><CalendarClock/>Zmień godzinę</button>}
@@ -408,14 +441,17 @@ function App(){
       const fallback=pref.fallback===true
       const sound:SoundCache=new Map()
       const normalize=pref.normalize===true
-      const notice=await inspect(ready,controller.signal,checking,fallback,sound,normalize)
+      const missing:string[]=[]
+      const notice=await inspect(ready,controller.signal,checking,fallback,sound,normalize,msg=>missing.push(msg))
       if(controller.signal.aborted)return
+      if(!replay&&staleTime(ready,Date.now()))throw Error('Podczas sprawdzania minęła wybrana godzina. Ustaw nową godzinę.')
       const p=new Player(ready,createMedia,()=>redraw(v=>v+1),Date.now,spotify,(link,side)=>new WidgetMedia(link,side))
       p.fallback=fallback
       p.sound=sound
       p.normalize=normalize
       p.songFade=pref.songFade??0
       p.notice=notice
+      p.bpmNotice=missing.join(' ')
       if(replay){
         if(replay.queued&&!validate(replay.queued))p.queued=replay.queued
         p.restore(replay.state)
@@ -461,4 +497,4 @@ const fav=document.createElement("link")
 fav.rel="icon"
 fav.href=favicon
 document.head.append(fav)
-createRoot(document.getElementById('root')!).render(<App/>)
+createRoot(document.getElementById('root')!).render(audienceId?<Audience id={audienceId}/>:<App/>)

@@ -1,6 +1,6 @@
 import {estimateBpm} from './tempo.ts'
 
-export type SoundInfo={peaks:number[];gain:number;duration:number}
+export type SoundInfo={bpm?:number;peaks:number[];gain:number;duration:number}
 export type SoundCache=Map<string,SoundInfo|null>
 
 // A channel-independent peak envelope and gated 400 ms RMS estimate.

@@ -61,6 +61,7 @@ fn run(action: &str) -> Result<Snapshot, String> {
             if idle { return Ok(("paused".into(), String::new(), 0.0, 0.0)); }
             false
         }
+        "previous" => s.TrySkipPreviousAsync().map_err(err)?.join().map_err(err)?,
         "next" => s.TrySkipNextAsync().map_err(err)?.join().map_err(err)?,
         _ => return Err("Nieznane polecenie.".into()),
     };

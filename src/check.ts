@@ -25,7 +25,7 @@ function probe(track:Track,signal:AbortSignal){
     audio.src=desktop?convertFileSrc(track.path):track.path
   })
 }
-export async function inspect(plan:Plan,signal:AbortSignal,status:(s:string)=>void,fallback:boolean,cache:SoundCache,normalize:boolean){
+export async function inspect(plan:Plan,signal:AbortSignal,status:(s:string)=>void,fallback:boolean,cache:SoundCache,normalize:boolean,reportTempo:(message:string)=>void){
   let notice='',unavailable=0
   if(plan.styles.some(s=>s.spotify)){
     const [state,title]=await spotify('read')
@@ -68,7 +68,7 @@ export async function inspect(plan:Plan,signal:AbortSignal,status:(s:string)=>vo
       }
       if(normalize&&!cache.get(t.path))unmeasured++
     }
-    if(unknown)notice='Brak pomiaru BPM · '+unknown+' nagrań zagra w oryginalnym tempie.'
+    if(unknown)reportTempo('Brak pomiaru BPM · '+s.name+' · '+unknown+' '+(unknown===1?'plik':unknown%10>=2&&unknown%10<=4&&Math.floor(unknown/10)%10!==1?'pliki':'plików')+' w oryginalnym tempie.')
     if(unmeasured)notice='Bez wyrównania głośności · '+unmeasured+' nagrań w stylu '+s.name+'.'
   }
   if(unavailable&&(!fallback||unavailable===2))throw Error(notice)

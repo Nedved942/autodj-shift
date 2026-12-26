@@ -9,6 +9,7 @@ import { first, following, type Block, type Plan } from './schedule.ts'
 export type Media = {closed?:boolean;detail?:string;hint?:string;playbackRate?:number;preservesPitch?:boolean;park?:()=>Promise<void>} & Pick<HTMLAudioElement,'currentTime'|'volume'|'duration'|'play'|'pause'|'onended'|'onerror'|'load'|'removeAttribute'>
 class Deck {
   media:Media|null=null
+  override?:Tempo
   order:Rotation
   level=1
   offset=0
@@ -18,6 +19,7 @@ class Deck {
 const destroy = (d: Deck) => {
   const a=d.media
   d.media=null
+  d.override=undefined
   if (!a) return
   a.onended=null
   a.onerror=null
@@ -38,6 +40,7 @@ export class Player {
   songFade=0
   fallback=false
   notice=''
+  bpmNotice=''
   private failed=new Set<string>()
   private swapped=false
   private began=Infinity
@@ -143,6 +146,7 @@ export class Player {
       styles[i]={...styles[i],tempo}
       return {...plan,styles}
     }
+    this.decks[i].override=undefined
     this.plan=update(this.plan)
     if(this.queued){
       const pending=this.queued.styles[i].tempo
@@ -165,7 +169,18 @@ export class Player {
     this.notify()
   }
 
-  get rate(){return rateFor(this.style,this.style.tracks[this.deck.index])}
+  get effective(){
+    return this.deck.override?{...this.style,tempo:this.deck.override}:this.style
+  }
+  get rate(){return rateFor(this.effective,this.style.tracks[this.deck.index])}
+
+  setTrackTempo(media:Media,tempo?:Tempo){
+    if(!media||media!==this.deck.media||this.style.spotify||this.style.link||
+       (this.state!=='playing'&&this.state!=='paused'))return
+    this.deck.override=tempo
+    this.setRate()
+    this.notify()
+  }
 
   private setRate(){
     const audio=this.deck.media
@@ -263,6 +278,16 @@ export class Player {
       },fail)
     } catch {fail()}
     this.notify()
+  }
+
+  previous(){
+    if(this.state!=='playing'||this.style.link||this.now>=this.block.end)return
+    if(this.style.spotify){this.spotify?.previous();return}
+    const d=this.deck
+    this.serial++
+    destroy(d)
+    d.order.previous()
+    this.play()
   }
 
   next(){
