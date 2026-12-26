@@ -48,8 +48,8 @@ async fn audience_window(app: tauri::AppHandle, action: String, id: String) -> R
                     .initialization_script(&format!("window.__AUDIENCE_ID__ = '{id}';"))
                     .additional_browser_args("--autoplay-policy=no-user-gesture-required --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows")
                     .title("AutoDJ Shift · Ekran dla sali")
-                    .inner_size(560., 330.)
-                    .min_inner_size(300., 200.)
+                    .inner_size(640., 240.)
+                    .min_inner_size(300., 170.)
                     .resizable(true)
                     .build().map_err(err)?;
                 if !updates::party_active() { w.destroy().map_err(err)?; }

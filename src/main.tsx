@@ -1,3 +1,4 @@
+import {Ribbon} from './Ribbon.tsx'
 import {useUpdates,UpdatePanel,partyLock} from './Updates.tsx'
 import {Audience,AudienceButton,audienceId} from './Audience.tsx'
 import {Guide} from './Guide.tsx'
@@ -36,15 +37,6 @@ const tip={
   blocks:'Każdy styl otrzyma pełny czas od chwili, gdy zacznie grać.',
   hybrid:'Po dokończeniu piosenki następny blok będzie krótszy. Godziny pozostają bez zmian.',
   fixed:'Po ostatniej zmianie muzyka gra do zatrzymania automatu.'
-}
-
-function Ribbon(){
-  return <svg className="ribbon" viewBox="0 0 430 140" preserveAspectRatio="none" fill="none" stroke="var(--accent)" aria-hidden="true">
-    {Array.from({length:28},(_,j)=>{
-      const v=j/27
-      return <path key={j} d={`M-25 ${86-v*24} C 100 ${12+84*v} 145 ${160-65*v} 245 ${67-29*v} S 345 ${33+118*v} 467 ${54-32*v}`} opacity={.25+v*.54}/>
-    })}
-  </svg>
 }
 
 function Modal({children,close,label,wide=false}:{children:ReactNode;close:()=>void;label:string;wide?:boolean}){
@@ -348,9 +340,10 @@ function Live({p,stop}:{p:Player;stop:()=>void}){
     {guide&&<Modal label="Instrukcja" close={()=>showGuide(false)}><Guide close={()=>showGuide(false)}/></Modal>}
     <Header status={status}>
       <AudienceButton screen={{side:i,style:style.name,next:rows.length>1?nextStyle.name:'',
-        plan:scheduled?'Start '+clock(b.from):isFinite(b.end)?'Planowana zmiana '+clock(b.end):'',
+        plan:scheduled?'Start '+clock(b.from):isFinite(b.end)?'Plan '+clock(b.end):'',
         status:scheduled?'Pierwszy styl':paused||failed?'Przerwa':switching?'Zmiana stylu':p.loading?'Za chwilę':'Teraz gra',
-        progress:percent||0,title,time:duration(count)}}/>
+        progress:p.waiting&&audio&&Number.isFinite(remaining)?100*audio.currentTime/audio.duration:percent||0,
+        title,time:duration(count)}}/>
       {studio&&<button aria-label="Instrukcja" title="Instrukcja" onClick={()=>showGuide(true)}><BookOpen/><span>Instrukcja</span></button>}
       <div className="switch"><button aria-pressed={!studio} onClick={()=>view(false)}>Live</button><button aria-pressed={studio} onClick={()=>view(true)}>Studio</button></div><time>{clock(Date.now())}</time></Header>
     <div className={'stack '+(expanded?'expanded':'')}>

@@ -43,11 +43,19 @@ try{
  const monitor=await pop
  monitor.setDefaultTimeout(12000)
  await monitor.locator('.aud-style').waitFor()
- for(const [width,height] of [[560,330],[300,200],[1280,720]]){
+ for(const [width,height] of [[640,240],[300,170],[300,200],[320,480],[1154,255],[1920,1080]]){
    await monitor.setViewportSize({width,height})
    assert.equal(await monitor.locator('.aud-style').innerText(),'Bachata')
    assert.equal(await monitor.locator('.aud-next b').innerText(),'Zouk')
-   assert(await monitor.locator('.aud-next').evaluate(e=>e.getBoundingClientRect().bottom<=innerHeight))
+   await monitor.evaluate(()=>document.fonts.ready)
+   assert(await monitor.locator('.aud-clock').evaluate(e=>{
+     const r=e.getBoundingClientRect()
+     const copy=document.querySelector('.aud-copy').getBoundingClientRect()
+     return Math.abs(r.width-r.height)<1&&r.bottom<=innerHeight&&r.right<=innerWidth&&
+       (copy.right<=r.left||copy.bottom<=r.top)&&copy.top>=0&&copy.bottom<=innerHeight
+   }))
+   assert.match(await monitor.locator('.aud-clock small').innerText(),/^Plan \d\d:\d\d$/)
+   assert.equal(await monitor.locator('.aud-arc').count(),1)
  }
  await p.bringToFront()
  await click('Następny utwór')
@@ -64,6 +72,8 @@ try{
  await click('Zastosuj do utworu')
  await p.evaluate(()=>window.jump+=21*60000)
  await monitor.getByText('Do końca utworu',{exact:true}).waitFor()
+ const offset=Number(await monitor.locator('.aud-arc').getAttribute('stroke-dashoffset'))
+ assert(offset>0&&offset<=100,'the arc follows the song after the boundary')
  assert.match(await monitor.locator('.aud-clock strong').innerText(),/^00:(?:[0-4]\d|50)$/)
  assert(!(await monitor.locator('body').innerText()).includes('secret'))
  assert.equal(await p.evaluate(()=>window.media.at(-1).playbackRate),1.2)

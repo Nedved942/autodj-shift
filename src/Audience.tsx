@@ -3,7 +3,8 @@ import {Monitor} from 'lucide-react'
 import {invoke} from '@tauri-apps/api/core'
 import {desktop} from './files.ts'
 
-type Screen={side:number;style:string;next:string;plan:string;time:string;title:string;status:string;progress:number}
+import {AudienceDisplay,type Screen} from './AudienceDisplay.tsx'
+
 const channelName=(id:string)=>'autodj-audience-'+id
 export const audienceId=desktop?(window as Window & {__AUDIENCE_ID__?:string}).__AUDIENCE_ID__:
   new URLSearchParams(location.hash.slice(1)).get('audience')
@@ -43,7 +44,7 @@ export function AudienceButton({screen}:{screen:Screen}){
         if(!popup.current||popup.current.closed){
           const url=new URL(location.href)
           url.hash='audience='+id
-          popup.current=window.open(url.href,'_blank','popup,width=560,height=330,resizable=yes')
+          popup.current=window.open(url.href,'_blank','popup,width=640,height=240,resizable=yes')
         }
         if(!popup.current)throw Error()
         popup.current.focus()
@@ -74,12 +75,5 @@ export function Audience({id}:{id:string}){
     else void (document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{})
   }
   if(!screen)return <div className="audience">AutoDJ Shift</div>
-  const {style,next,side,status,title,plan,time,progress}=screen
-  return <div className="audience" data-i={side} onDoubleClick={fullscreen}>
-    <div className="aud-top"><span><i className="dot"/>{status}</span><span>{plan}</span></div>
-    <div className="aud-style" style={{fontSize:'min(16vmin,'+Math.min(15,124/style.length)+'vw)'}}>{style}</div>
-    <div className="aud-clock"><span>{title}</span><strong>{time}</strong></div>
-    <div className="aud-bar"><div style={{width:progress+'%'}}/></div>
-    <div className="aud-next" data-i={1-side}>{next?<><span>Następnie</span><b style={{fontSize:'min(9vmin,'+Math.min(9,88/next.length)+'vw)'}}>{next}</b></>:'Gramy do końca imprezy'}</div>
-  </div>
+  return <AudienceDisplay screen={screen} fullscreen={fullscreen}/>
 }

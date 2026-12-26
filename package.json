@@ -1,7 +1,7 @@
 {
   "name": "autodj-shift",
   "private": true,
-  "version": "0.8.1",
+  "version": "0.8.2",
   "type": "module",
   "scripts": {
     "dev": "vite --port 1420 --strictPort",
@@ -9,6 +9,7 @@
     "test": "node --experimental-strip-types --test tests/player.test.mjs",
     "tauri": "tauri",
     "portable": "tsc --noEmit && vite build --mode portable && node scripts/notices.mjs portable",
+    "preview:audience": "vite build prototypes/audience --mode portable --config vite.config.ts --outDir ../../portable/audience --emptyOutDir && node scripts/notices.mjs portable/audience",
     "test:audio": "npm run portable && node tests/audio.cjs && node tests/audience.cjs && node tests/live.cjs && node tests/streams.cjs && node tests/queue.cjs && node tests/profiles.cjs && node tests/recovery.cjs && node tests/updates.cjs"
   },
   "dependencies": {

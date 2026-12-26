@@ -359,15 +359,57 @@ header .flex:has([aria-label="Ekran dla sali"]){gap:10px}
   header:has([aria-label="Ekran dla sali"]){height:auto;flex-wrap:wrap;padding:10px 0}
   header:has([aria-label="Ekran dla sali"]) .flex{margin:0;gap:6px;flex-wrap:wrap}
 }
-.audience{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;
-  padding:6vh 6vw;background:radial-gradient(ellipse at 86% 0%,var(--tint,#171b27),transparent 74%),#0b0d14;
-  line-height:1.1;user-select:none;overflow:hidden;font-size:5vmin}
-.aud-top,.aud-next,.aud-clock{display:flex;align-items:center;justify-content:space-between;gap:2vmin}
-.aud-top,.aud-next span,.aud-clock span{font-size:min(4.5vmin,3.8vw);font-weight:650;letter-spacing:.04em;color:#c6cce0}
-.aud-top span:first-child{display:flex;align-items:center;gap:2vmin}
-.aud-top .dot{width:2.4vmin;height:2.4vmin;background:var(--accent)}
-.aud-style,.aud-next b{font-family:var(--display);font-weight:700;color:var(--tone);letter-spacing:-.04em;overflow-wrap:anywhere}
-.aud-clock strong{font:650 min(13vmin,9vw)/1 var(--mono);letter-spacing:-.06em}
-.aud-bar{height:1.25vmin;background:#30354a;border-radius:2vmin;overflow:hidden}
-.aud-bar div{background:var(--accent);height:100%;border-radius:inherit}
-.aud-next{min-height:10vmin}
+
+/* Ekran dla sali */
+.audience{
+  --diameter:min(41vw,86vh);
+  position:fixed;inset:0;isolation:isolate;overflow:hidden;user-select:none;
+  display:grid;grid-template-columns:minmax(0,1fr) var(--diameter);align-items:center;
+  gap:3vw;padding:0 5vw;
+  background:linear-gradient(116deg,var(--panel) 26%,var(--tint) 100%),var(--panel);
+  font-size:5vmin;line-height:1.1;
+}
+.audience .ribbon{inset:auto 0 0;width:100%;height:51%;opacity:.48;
+  mask-image:linear-gradient(90deg,transparent 4%,#000 58%,transparent 100%)}
+.aud-copy{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;
+  gap:min(2.6vw,6vh);container-type:inline-size}
+.aud-on,.aud-next,.aud-next span{display:flex;align-items:center}
+.aud-on,.aud-clock span{text-transform:uppercase;letter-spacing:.13em;font-weight:750}
+.aud-on{font-size:max(10px,min(7.5cqi,6.2vh));color:var(--tone);gap:.6em}
+.aud-on .lucide,.aud-next .lucide{height:1.2em;width:1.2em}
+.aud-style,.aud-next-name{width:100%;min-width:0;line-height:1;font-family:var(--display)}
+.aud-style{font-size:min(29cqi,31vh);letter-spacing:-.06em}
+.aud-style b,.aud-next-name b{display:inline-block;vertical-align:middle;white-space:nowrap;line-height:1.1;letter-spacing:-.046em}
+.aud-next{width:100%;min-width:0;gap:.65em;font-size:max(11px,min(6.5cqi,6.7vh));margin-top:min(1.7vw,5vh)}
+.aud-next span{flex:none;color:#b9c3d8;gap:.55em;font-weight:500}
+.aud-next .lucide{color:var(--tone)}
+.aud-next-name{font-size:1.4em}
+.aud-clock{width:var(--diameter);height:var(--diameter);position:relative;
+  border-radius:50%;background:#10141ff5;box-shadow:0 1.6vmin 6vmin #080b141f;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  gap:calc(.053 * var(--diameter));text-align:center}
+.aud-clock svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.aud-clock span{color:#bdc7dc;font-size:max(9px,calc(.053 * var(--diameter)));letter-spacing:.085em;max-width:72%}
+.aud-clock strong{font:700 calc(.192 * var(--diameter))/1.08 var(--mono);letter-spacing:-.061em}
+.aud-clock strong.wide-time{font-size:calc(.141 * var(--diameter))}
+.aud-clock small{font-size:max(10px,calc(.066 * var(--diameter)));color:#c3cee2}
+@media(prefers-reduced-motion:no-preference){.aud-arc{transition:stroke-dashoffset .25s linear}}
+@media(min-aspect-ratio:3/1){
+  .audience{grid-template-columns:58% 42%;gap:0;padding:0 4vw}
+  .aud-clock{justify-self:center}
+}
+@media(max-aspect-ratio:3/2){
+  .aud-next{flex-direction:column;align-items:start;gap:.45em}
+  .aud-next-name{font-size:min(10.5cqi,8vh)}
+  .aud-copy{gap:4vw}
+}
+@media(max-aspect-ratio:11/10){
+  .audience{--diameter:min(76vw,49vh);grid-template-columns:1fr;grid-template-rows:auto auto;
+    justify-items:center;align-content:center;gap:5vh;padding:0 6vw}
+  .aud-copy{width:100%;justify-items:center;gap:2.4vh;text-align:center}
+  .aud-on{font-size:min(4.5vw,3.8vh)}
+  .aud-style{font-size:min(19vw,12vh)}
+  .aud-next{margin:0;flex-direction:row;align-items:center;justify-content:center;font-size:min(4.2vw,3.6vh)}
+  .aud-next-name{width:auto;font-size:1.4em}
+  .audience .ribbon{bottom:22%;height:36%}
+}
