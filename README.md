@@ -6,14 +6,14 @@
 
 AutoDJ Shift automatycznie zmienia dwa style muzyczne na jednej sali. Piosenki wybrzmiewają do końca, a długie sety wracają w miejscu pauzy.
 
-**0.8.1 · wydanie testowe** dla Windows x64 i przeglądarki. Dla obu stylów można wybrać pliki lokalne lub set z linku (SoundCloud i Mixcloud w wersji beta). Na Windows jeden styl może korzystać ze Spotify Desktop w wersji beta. Ustawienia są lokalne. Aplikacja nie wymaga konta AutoDJ Shift.
+**0.8.2 · wydanie testowe** dla Windows x64 i przeglądarki. Dla obu stylów można wybrać pliki lokalne lub set z linku (SoundCloud i Mixcloud w wersji beta). Na Windows jeden styl może korzystać ze Spotify Desktop w wersji beta. Ustawienia są lokalne. Aplikacja nie wymaga konta AutoDJ Shift.
 
 [Plan rozwoju](ROADMAP.md) · [Identyfikacja wizualna](BRAND.md) · [Praca z kodem](AGENTS.md)
 
 ## Pobieranie i instalacja
 
-1. Otwórz [GitHub Releases](https://github.com/Nedved942/autodj-shift/releases) i wybierz wydanie. Jeśli nie ma tam jeszcze plików, zaloguj się na GitHubie i otwórz [kompilację 0.8.1](https://github.com/Nedved942/autodj-shift/actions/runs/52003181483). W **Artifacts** wybierz **AutoDJ-Shift-Windows-x64** i rozpakuj ZIP.
-2. Jeśli masz 0.8.0, zatrzymaj automat i zamknij program. Uruchom plik kończący się na `-setup.exe` z tego samego konta Windows. Pozostaw dotychczasowy folder instalacji. Zachowaj dane aplikacji.
+1. Otwórz [GitHub Releases](https://github.com/Nedved942/autodj-shift/releases) i wybierz wydanie. Jeśli nie ma tam jeszcze plików, zaloguj się na GitHubie i otwórz [kompilację 0.8.2](https://github.com/Nedved942/autodj-shift/actions/runs/52006624631). W **Artifacts** wybierz **AutoDJ-Shift-Windows-x64** i rozpakuj ZIP.
+2. Jeśli masz 0.8.1, zatrzymaj automat i zamknij program. Uruchom plik kończący się na `-setup.exe` z tego samego konta Windows. Pozostaw dotychczasowy folder instalacji. Zachowaj dane aplikacji.
 3. Otwórz AutoDJ Shift z menu Start. Program korzysta z WebView2. Jeśli go brakuje, instalator może potrzebować internetu. Po aktualizacji sprawdź plan i dostęp do katalogów z muzyką. Wydanie testowe bez certyfikatu może powodować ostrzeżenie Windows.
 
 Możesz również pobrać plik HTML z wydania lub paczkę **AutoDJ-Shift-HTML** z GitHub Actions. Otwórz rozpakowany HTML w Edge lub Chrome. Po odświeżeniu wczytaj zapisany folder lub wybierz pliki ponownie. Zachowaj plik HTML w tym samym miejscu, bo po zmianie adresu przeglądarka może nie widzieć poprzednich ustawień. Wersję przeglądarkową aktualizujesz ręcznie. Nie zamykaj karty podczas imprezy.
@@ -110,7 +110,7 @@ Przed startem rozwiń **Ustawienia → Dźwięk plików lokalnych**. Obie opcje 
 
 W Live lub Studio kliknij **Ekran dla sali**. W Windows użyj **Win + P → Rozszerz**, przeciągnij nowe okno na telewizor i dopasuj jego rozmiar. Dwuklik włącza lub wyłącza pełny ekran. W przeglądarce zezwól na otwarcie okna.
 
-Uczestnicy widzą styl, planowaną godzinę i następny styl. Po nadejściu godziny zmiany przy piosence licznik pokazuje czas do końca utworu dostosowany do jego prędkości. Gdy źródło nie podaje długości, pojawi się kreska. Tytuły, ścieżki i komunikaty techniczne pozostają w oknie organizatora.
+Okno otwiera się w rozmiarze 640 × 240. Pokazuje aktualny i kolejny styl, a po prawej kołowy licznik z godziną zmiany. Kolor fali i pierścienia odpowiada aktywnemu stylowi. W pionie licznik przechodzi pod nazwy stylów. Jeśli o godzinie zmiany piosenka wciąż gra, pierścień pokazuje jej postęp, a licznik odlicza czas do jej końca z uwzględnieniem prędkości odtwarzania. Gdy źródło nie podaje długości, pojawi się kreska. Tytuły, ścieżki i komunikaty techniczne pozostają w oknie organizatora.
 
 W Windows podczas aktywnej sesji **×** minimalizuje główne okno do paska zadań. Możesz zamknąć sam ekran dla sali bez przerywania muzyki. Aby zakończyć aplikację, wróć z paska zadań, zatrzymaj automat i zamknij okno. W HTML pozostaw otwartą kartę organizatora.
 
@@ -145,6 +145,8 @@ Od wersji 0.6.0 testy symulują też odczyt danych nagrania, osobne pozycje po o
 
 Testy 0.7.0 obejmują zmianę tempa w Studio bez ponownego startu, widoczną falę, korektę głośności i wyciszenie suwakiem, niezależne tempo obu kart, pomiar z różnymi kanałami oraz zachowanie końca piosenki. Próby na plikach testowych nie potwierdzają skuteczności pomiaru dla każdego gatunku. Przed imprezą sprawdź kilka własnych nagrań o różnej dynamice.
 
+Test ekranu dla sali w 0.8.2 obejmuje sześć rozmiarów okna, w tym 300 × 170, pion i Full HD. Sprawdza widoczność nazw, kształt pierścienia oraz przejście do odliczania końca piosenki.
+
 Testy 0.8.1 obejmują m.in. nieaktualną godzinę, cofanie na granicy rund losowania, ochronę przed przyspieszeniem po automatycznym podziale BPM i korektę w trakcie odtwarzania. W przeglądarce sprawdzamy też odliczanie w osobnym oknie, trzy rozmiary i brak tytułów na ekranie dla sali.
 
 Testy 0.8.0 sprawdzają wybór kanału, odrzucanie niepoprawnych danych i uszkodzonych plików, blokadę podczas sesji oraz zgodę na uruchomienie instalatora. W teście interfejsu odpowiedzi Windows są symulowane. Pełny test pobierania z aplikacji wymaga opublikowania kolejnego wydania.
@@ -169,6 +171,7 @@ Zatrzymaj serwer przed uruchomieniem trybu desktopowego, który sam uruchamia Vi
 | `npm run tauri build -- --bundles nsis` | Instalator w `src-tauri/target/release/bundle/nsis/` |
 | `npm run build` | Sprawdzenie typów i pliki interfejsu w `dist/` |
 | `npm run portable` | Samodzielna wersja przeglądarkowa w `portable/index.html` |
+| `npm run preview:audience` | Podgląd bez muzyki w `portable/audience/index.html`. Strzałki zmieniają styl, spacja przełącza licznik na koniec utworu, dwuklik włącza pełny ekran. |
 | `npm run test:audio` | Test WAV, tempa, profili, folderów, kolejki, edycji Live i symulowanych odtwarzaczy w Edge lub Chromium wskazanym przez `CHROMIUM_PATH` |
 | `cargo test --release --locked --manifest-path src-tauri/Cargo.toml` | Testy mechanizmu aktualizacji na Windows po zbudowaniu interfejsu |
 | `node prototypes/live.test.cjs` | Test makiety projektowej |

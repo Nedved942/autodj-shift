@@ -54,6 +54,7 @@ Godziny pokazuj w formacie 24-godzinnym, np. „22:40”. Odróżniaj godzinę z
 - **Minimal (A)** przed startem. Dwie karty stylów obok siebie, pod nimi harmonogram i jedna główna akcja „Uruchom automat”.
 - **Live (C)** po uruchomieniu automatu. Wyróżnij aktualny styl, duży licznik i godzinę następnej zmiany. „Edytuj plan” otwiera formularz Minimal nad działającą sesją. Przycisk „Oś czasu” rozwija lub zwija domyślnie ukryty podgląd bieżącego bloku i do pięciu kolejnych zmian. Przy opóźnieniu pokaż osobno godzinę planowaną i przewidywaną lub faktyczną.
 - **Studio (B)** pozostaje opcjonalnym widokiem szczegółowym. Pokazuje oba źródła i harmonogram tej samej imprezy. Przełączanie widoku zachowuje zegar i stan odtwarzania.
+- **Ekran dla sali** korzysta z fali i kołowego licznika Live. Wyróżnij białą nazwę aktualnego stylu, pod nią nazwę kolejnego stylu. Zachowaj kontrast cyfr oraz etykietę „Plan” przy godzinie. Pomiń tytuł utworu i przyciski organizatora.
 
 ## Widok podczas imprezy
 
