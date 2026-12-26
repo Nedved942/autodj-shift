@@ -54,7 +54,7 @@ footer{padding:22px 0 30px}
 <h1>Dwa style.<span>Jeden parkiet.</span></h1>
 <p>Ustaw czas dla bachaty i zouka. AutoDJ Shift pozwoli piosence wybrzmieć do końca, a długi set wznowi od miejsca pauzy.</p>
 <div class="channels" role="group" aria-label="Kanał wydania"><button aria-pressed="true" id="preview">Testowy</button><button aria-pressed="false" id="stable">Stabilny</button></div>
-<div><a class="cta" id="installer" href="https://github.com/Nedved942/autodj-shift/actions/runs/51656511960"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v13m-6-6 6 6 6-6M3 15v6h18v-6"/></svg><span>Otwórz GitHub Actions</span></a>
+<div><a class="cta" id="installer" href="https://github.com/Nedved942/autodj-shift/actions/runs/52003181483"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v13m-6-6 6 6 6-6M3 15v6h18v-6"/></svg><span>Otwórz GitHub Actions</span></a>
 <a hidden class="secondary" id="html" href="https://github.com/Nedved942/autodj-shift/releases">Pobierz HTML</a></div>
 <small role="status" id="status">Windows 10 i 11 · x64 · W GitHub Actions zaloguj się i wybierz paczkę Windows lub HTML.</small>
 </div>
@@ -96,7 +96,7 @@ function show(data,preview){
     note.textContent='Wersja '+v+' · '+(r.prerelease?'testowa':'stabilna')+' · Windows 10 i 11 · x64'
     return
   }
-  note.textContent=preview?'Wersja testowa 0.8.0 · Po zalogowaniu wybierz w sekcji Artifacts paczkę Windows lub HTML.':'Brak stabilnego wydania. Możesz wybrać kanał testowy.'
+  note.textContent=preview?'Wersja testowa 0.8.1 · Po zalogowaniu wybierz w sekcji Artifacts paczkę Windows lub HTML.':'Brak stabilnego wydania. Możesz wybrać kanał testowy.'
 }
 async function load(preview){
   const id=++request

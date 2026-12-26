@@ -13,9 +13,12 @@
 | 0.5.0 | Kontrola źródeł, odzyskiwanie sesji, przenoszenie profili, historia błędów, ochrona przed uśpieniem, nowy panel BPM i instrukcja. | Wydano |
 | 0.6.0 | Spotify Desktop, SoundCloud i Mixcloud w wersji beta. Zapamiętywanie pozycji, obsługa słabej sieci i biblioteka setów. | Wydano |
 | 0.7.0 | Pomiar BPM w kilku fragmentach, regulacja tempa i podgląd fali w Studio, wyrównanie głośności oraz przejścia między lokalnymi piosenkami. | Wydano |
-| **0.8.0** | **Aktualizacje Windows poza imprezą, kanały testowy i stabilny, sprawdzanie SHA-256, strona pobierania i przygotowanie publikacji oraz podpisywania.** | **Wersja testowa** |
+| 0.8.0 | Aktualizacje Windows poza imprezą, kanały testowy i stabilny, sprawdzanie SHA-256, strona pobierania i przygotowanie publikacji oraz podpisywania. | Testy dystrybucji |
+| **0.8.1** | **Ekran dla sali, tempo pojedynczego utworu, cofanie, bezpieczniejszy wybór godziny i praca w tle w Windows.** | **Wersja testowa** |
 | 0.9.0 | Próby podczas imprez. Stabilność, zużycie zasobów, różne ekrany, skróty, pełny ekran, ochrona przed przypadkowym zatrzymaniem i wybór licencji. | Następny etap |
 | 1.0.0 | Stabilna wersja na Windows 10 i 11, instrukcja i potwierdzona lista obsługiwanych źródeł. | Cel |
+
+**Próba na sali 0.8.1** · Przenieś widżet na dodatkowy ekran. Zminimalizuj okno organizatora, sprawdź zmianę stylu i licznik przy opóźnionym końcu utworu. Sprawdź cofanie w Spotify Desktop i korektę rytmu na kilku własnych nagraniach.
 
 **Próba dystrybucji 0.8.0** · Po udostępnieniu nowszego wydania sprawdź jego wykrywanie, pobranie, uruchomienie instalatora i zachowanie profili. Przed 1.0 potwierdź podpis Windows i dostępność strony pod stałym adresem.
 
@@ -36,7 +39,7 @@
 Kolejność priorytetów pozostaje niezależna od numerów przyszłych wydań.
 
 1. Statystyki imprezy i historia odtwarzania.
-2. Ekran informacyjny dla uczestników imprezy.
+2. Dalszy rozwój ekranu dla uczestników po próbach na sali.
 3. Kolejne języki interfejsu, najpierw angielski.
 4. Obsługa więcej niż dwóch stylów muzycznych.
 5. Sterowanie z telefonu lub aplikacja mobilna.

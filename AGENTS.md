@@ -37,6 +37,10 @@ W wydaniu testowym przyjęto następujące zachowanie. Po przekroczeniu kilku go
 
 ## Dźwięk
 
+Do okna dla sali przekazuj tylko styl, kolejny styl, status, plan, licznik i postęp. Nigdy nie przekazuj tytułów, danych plików ani błędów odtwarzaczy. Zamknięcie tego okna nie może zatrzymać automatu.
+
+Korekta „Tylko ten utwór” należy do bieżącego odtworzenia. Zachowuj ją przy pauzie i usuwaj po zmianie nagrania. Po automatycznym ÷2 przy przyspieszeniu ponad 10% zachowaj oryginalną prędkość do ręcznego potwierdzenia rytmu.
+
 W Studio przycisk „Zastosuj tempo” zatwierdza tylko tempo wybranego stylu, również gdy czekają zmiany planu. Zachowuj pozycję, godzinę przełączenia i pomiary dla nowych nagrań w kolejce. Wyrównanie poziomu i przejścia piosenek są opcjami lokalnymi, domyślnie wyłączonymi. Uwzględniaj suwak użytkownika przy każdej zmianie głośności. Do analizy używaj tylko lokalnych plików. Nie zapisuj przebiegów ani próbek audio w profilach.
 
 ## Niezawodność
@@ -44,7 +48,7 @@ W Studio przycisk „Zastosuj tempo” zatwierdza tylko tempo wybranego stylu, r
 - Przy odzyskiwaniu sesji zachowuj kolejność losowania i pozycje lokalnych nagrań. Zwykłe zatrzymanie usuwa zapis awaryjny.
 - Nie zapętlaj prób przy niedostępności obu źródeł. Wyklucz równoległe odtwarzanie po niepotwierdzonej pauzie.
 - Profile do przeniesienia zawierają nazwy nagrań. Dostęp do plików wymaga wyboru ich na nowym urządzeniu.
-- Wdrożenie 0.8.0 testuje aktualizację z 0.7.0 w zadaniu oznaczonym `[upgrade-test]`. Do kolejnego wydania zaktualizuj w workflow identyfikator kompilacji, sumę kontrolną oraz nazwę kontrolki. Sprawdź dostępność poprzedniego instalatora.
+- Wdrożenie 0.8.1 testuje aktualizację z 0.8.0 w zadaniu oznaczonym `[upgrade-test]`. Do kolejnego wydania zaktualizuj w workflow identyfikator kompilacji, sumę kontrolną oraz nazwę kontrolki. Sprawdź dostępność poprzedniego instalatora.
 
 - Aktualizacje obsługuje Windows. Nie przyjmuj z interfejsu ścieżek do instalatora, adresów pobierania ani komend. Zachowaj kontrolę wersji, pochodzenia, rozmiaru i sumy SHA-256. Start sesji unieważnia pobranie. Instalacja wymaga jawnego kliknięcia poza aktywną sesją.
 - Wydanie publiczne wymaga decyzji właściciela. Oprócz ręcznego uruchomienia w GitHub Actions istnieje ścieżka dla automatyzacji. Zmiana pliku `.github/release.json` na `main` z polami `build` (numer uruchomienia Windows) i `channel` (`preview` albo `stable`) uruchamia publikację. Nie zmieniaj tego pliku przy zwykłym wdrożeniu. Aktualizuj zapasowy odnośnik w `docs/index.html`.

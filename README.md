@@ -6,14 +6,14 @@
 
 AutoDJ Shift automatycznie zmienia dwa style muzyczne na jednej sali. Piosenki wybrzmiewają do końca, a długie sety wracają w miejscu pauzy.
 
-**0.8.0 · wydanie testowe** dla Windows x64 i przeglądarki. Dla obu stylów można wybrać pliki lokalne lub set z linku (SoundCloud i Mixcloud w wersji beta). Na Windows jeden styl może korzystać ze Spotify Desktop w wersji beta. Ustawienia są lokalne. Aplikacja nie wymaga konta AutoDJ Shift.
+**0.8.1 · wydanie testowe** dla Windows x64 i przeglądarki. Dla obu stylów można wybrać pliki lokalne lub set z linku (SoundCloud i Mixcloud w wersji beta). Na Windows jeden styl może korzystać ze Spotify Desktop w wersji beta. Ustawienia są lokalne. Aplikacja nie wymaga konta AutoDJ Shift.
 
 [Plan rozwoju](ROADMAP.md) · [Identyfikacja wizualna](BRAND.md) · [Praca z kodem](AGENTS.md)
 
 ## Pobieranie i instalacja
 
-1. Otwórz [GitHub Releases](https://github.com/Nedved942/autodj-shift/releases) i wybierz wydanie. Jeśli nie ma tam jeszcze plików, zaloguj się na GitHubie i otwórz [kompilację 0.8.0](https://github.com/Nedved942/autodj-shift/actions/runs/51656511960). W **Artifacts** wybierz **AutoDJ-Shift-Windows-x64** i rozpakuj ZIP.
-2. Jeśli masz 0.7.0, zatrzymaj automat i zamknij program. Uruchom plik kończący się na `-setup.exe` z tego samego konta Windows. Pozostaw dotychczasowy folder instalacji. Zachowaj dane aplikacji.
+1. Otwórz [GitHub Releases](https://github.com/Nedved942/autodj-shift/releases) i wybierz wydanie. Jeśli nie ma tam jeszcze plików, zaloguj się na GitHubie i otwórz [kompilację 0.8.1](https://github.com/Nedved942/autodj-shift/actions/runs/52003181483). W **Artifacts** wybierz **AutoDJ-Shift-Windows-x64** i rozpakuj ZIP.
+2. Jeśli masz 0.8.0, zatrzymaj automat i zamknij program. Uruchom plik kończący się na `-setup.exe` z tego samego konta Windows. Pozostaw dotychczasowy folder instalacji. Zachowaj dane aplikacji.
 3. Otwórz AutoDJ Shift z menu Start. Program korzysta z WebView2. Jeśli go brakuje, instalator może potrzebować internetu. Po aktualizacji sprawdź plan i dostęp do katalogów z muzyką. Wydanie testowe bez certyfikatu może powodować ostrzeżenie Windows.
 
 Możesz również pobrać plik HTML z wydania lub paczkę **AutoDJ-Shift-HTML** z GitHub Actions. Otwórz rozpakowany HTML w Edge lub Chrome. Po odświeżeniu wczytaj zapisany folder lub wybierz pliki ponownie. Zachowaj plik HTML w tym samym miejscu, bo po zmianie adresu przeglądarka może nie widzieć poprzednich ustawień. Wersję przeglądarkową aktualizujesz ręcznie. Nie zamykaj karty podczas imprezy.
@@ -40,7 +40,7 @@ W aplikacji przycisk **Instrukcja** otwiera cztery kroki konfiguracji i rozwijan
 | Hybrydowy | Wybierz „Start o godzinie” albo „Graj od razu”. W drugim wariancie wpisz godzinę pierwszej zmiany. Długości kolejnych bloków wyznaczają stałe godziny przełączeń. |
 | Konkretne godziny | Podajesz kolejno godziny dla naprzemiennych stylów. Plan może przejść przez północ. Po ostatniej zmianie muzyka gra do zatrzymania. |
 
-W trybach godzinowych pierwsza godzina oznacza jej najbliższe wystąpienie. Jeśli właśnie trwa wskazana minuta, automat ruszy od razu. Przed startem sprawdź komunikat „dzisiaj” albo „jutro”. Pauza nie przesuwa zaplanowanych godzin. Po wyjątkowo długim utworze program pomija bloki, które już minęły.
+Po otwarciu planu, profilu lub trybu godzinowego aplikacja sprawdza pierwszą godzinę. Jeżeli minęła i kolejny taki termin wypada jutro za ponad 12 godzin, proponuje start za co najmniej 5 minut i przesuwa kolejne godziny o ten sam odstęp. Przy „Graj od razu” proponuje pierwszą zmianę po czasie pierwszego stylu, co najmniej za 5 minut. Możesz ręcznie wpisać bliższą godzinę. Przejście np. z 23:55 na 00:10 pozostaje prawidłowe. Jeśli właśnie trwa wskazana minuta, automat ruszy od razu. Przed startem sprawdź komunikat „dzisiaj” albo „jutro”. Pauza nie przesuwa zaplanowanych godzin. Po wyjątkowo długim utworze program pomija bloki, które już minęły.
 
 **Przykład** · Jest 21:53. W trybie hybrydowym wybierasz „Graj od razu”, pierwszą zmianę o 22:00 i bloki po 20 minut. Bachata rusza po kliknięciu „Uruchom automat”. Piosenka kończy się o 22:02. Set zouka gra przez 18 minut do 22:20. Bachata wraca do 22:40 lub do końca ostatniej piosenki. Przy kolejnym powrocie set wznowi się od 18:00 nagrania.
 
@@ -69,6 +69,10 @@ Przy wczytaniu planu z 0.4.0 wcześniejsza stała zmiana procentowa zostanie wy�
 
 W trakcie imprezy kliknij **Studio**. Na karcie z lokalnymi nagraniami wybierz **Tempo** albo wartość BPM. Ustaw cel i kliknij **Zastosuj tempo**. Zmiana obejmuje cały styl i działa od razu. Pozycja, godzina przełączenia i oczekujące zmiany kolejki zostają zachowane. **Anuluj** pozostawia poprzednie tempo. Przycisk pokazuje cel, a pod falą widać wynik dla pliku.
 
+Pod falą znajdziesz oryginalne BPM pliku, sposób przeliczenia rytmu i wynik. **Tylko ten utwór** pozwala wpisać poprawne BPM, wybrać rytm i ustawić cel. Kliknij **Zastosuj do utworu**. Zmiana przetrwa pauzę, a kolejny utwór wróci do ustawień stylu. Aby usunąć korektę wcześniej, wybierz **Zmień tempo utworu → Wróć do tempa stylu**. Korekta jednego odtworzenia nie trafia do profilu. Komunikat o brakujących pomiarach zobaczysz tylko w Studio.
+
+**Sprawdź rytm** oznacza, że automatyczne podzielenie pomiaru przez dwa wymagałoby przyspieszenia o ponad 10%. Program zachowuje wtedy oryginalną prędkość. Przykładowo przy pomiarze 120 BPM i celu 72 BPM sprawdź, czy puls ma rzeczywiście 60 BPM. Jeśli tak, wybierz ręcznie **÷2**. Wciąż obowiązuje limit ±20%.
+
 Kolor fali pokazuje odtworzoną część nagrania. Dla źródeł zewnętrznych, plików powyżej 12 minut lub 100 MiB oraz przy braku danych pozostaje pasek postępu. Analiza odbywa się lokalnie i nie zmienia plików.
 
 Przed startem rozwiń **Ustawienia → Dźwięk plików lokalnych**. Obie opcje są domyślnie wyłączone. Zapisują się na urządzeniu niezależnie od profilu.
@@ -96,10 +100,19 @@ Przed startem rozwiń **Ustawienia → Dźwięk plików lokalnych**. Obie opcje 
 
 - **Live** pokazuje bieżący styl, licznik i następny blok. **Oś czasu** rozwija podgląd planu. **Studio** pokazuje oba odtwarzacze w tej samej sesji. Dla plików lokalnych i SoundCloud możesz zmienić głośność każdego stylu bez zmiany głośności systemowej. Ustawienie dotyczy bieżącej sesji.
 - **Zmień godzinę** pozwala wpisać godzinę najbliższej zmiany lub skorygować ją o 5 minut. Po kliknięciu **Wprowadź zmiany** licznik i oś reagują od razu. W trybie hybrydowym od nowej godziny liczą się kolejne zmiany. W trybie „Konkretne godziny” późniejsze punkty zostają na swoich miejscach.
-- **Po tym utworze** pozwala przejść do drugiego stylu po końcu aktualnej piosenki. Dla seta **Zmień teraz** zatrzymuje go i przełącza styl. Podanie trwającej minuty daje ten sam efekt. Godzina, która już minęła, oznacza jutro. Sprawdź podpowiedź przed zatwierdzeniem.
+- **Po tym utworze** pozwala przejść do drugiego stylu po końcu aktualnej piosenki. Dla seta **Zmień teraz** zatrzymuje go i przełącza styl. Podanie trwającej minuty daje ten sam efekt. Program odrzuci minioną godzinę, jeśli oznaczałaby czekanie do jutra przez ponad 12 godzin.
+- **Poprzedni utwór** cofa w lokalnej kolejce, również losowej. Po osiągnięciu granicy bloku poczekaj na zmianę stylu. W Spotify działanie zależy od odtwarzacza. Set z linku nie ma kolejki utworów.
 - **Następny utwór** przechodzi do następnej pozycji. Jeśli minął już czas bloku lokalnego, zakończenie utworu uruchamia zmianę stylu.
 - **Edytuj plan** otwiera formularz bez zatrzymywania muzyki. Zmiana liczby minut aktywnego stylu przelicza trwający blok od jego początku (w hybrydzie od godziny planowanej). Wpisanie godziny najbliższej zmiany zastępuje to wyliczenie. Po zatwierdzeniu czas i ustawienia przejścia aktualizują się od razu. Nowa kolejka, losowanie oraz nazwa stylu obowiązują od przełączenia. **Anuluj** odrzuca szkic. Tryb i rodzaj źródła zmienisz po zatrzymaniu automatu.
 - **Wyciszaj sety przy zmianie** pokazuje suwak od 1 do 8 sekund. Domyślnie set cichnie przez ostatnie 3 sekundy bloku i wraca do wybranego poziomu w ciągu 3 sekund od wznowienia. Efekt dotyczy automatycznych zmian seta. Piosenki nadal wybrzmiewają do końca. Dla SoundCloud wysyłamy również polecenia głośności. Dla Mixcloud używamy pauzy bez wyciszenia.
+
+### Ekran dla sali i praca w tle
+
+W Live lub Studio kliknij **Ekran dla sali**. W Windows użyj **Win + P → Rozszerz**, przeciągnij nowe okno na telewizor i dopasuj jego rozmiar. Dwuklik włącza lub wyłącza pełny ekran. W przeglądarce zezwól na otwarcie okna.
+
+Uczestnicy widzą styl, planowaną godzinę i następny styl. Po nadejściu godziny zmiany przy piosence licznik pokazuje czas do końca utworu dostosowany do jego prędkości. Gdy źródło nie podaje długości, pojawi się kreska. Tytuły, ścieżki i komunikaty techniczne pozostają w oknie organizatora.
+
+W Windows podczas aktywnej sesji **×** minimalizuje główne okno do paska zadań. Możesz zamknąć sam ekran dla sali bez przerywania muzyki. Aby zakończyć aplikację, wróć z paska zadań, zatrzymaj automat i zamknij okno. W HTML pozostaw otwartą kartę organizatora.
 
 ## SoundCloud i Mixcloud · beta
 
@@ -131,6 +144,8 @@ Testy logiki obejmują oba style startowe, kolejki, losowanie, głośność, prz
 Od wersji 0.6.0 testy symulują też odczyt danych nagrania, osobne pozycje po odświeżeniu, odmowę przewijania i błędy komunikacji ze Spotify. Podczas prób z publicznymi setami odczytano dane nagrań i odebrano komunikaty z obu odtwarzaczy. Pełny odsłuch i wznowienie na rzeczywistych usługach wymagają sprawdzenia na komputerze organizatora.
 
 Testy 0.7.0 obejmują zmianę tempa w Studio bez ponownego startu, widoczną falę, korektę głośności i wyciszenie suwakiem, niezależne tempo obu kart, pomiar z różnymi kanałami oraz zachowanie końca piosenki. Próby na plikach testowych nie potwierdzają skuteczności pomiaru dla każdego gatunku. Przed imprezą sprawdź kilka własnych nagrań o różnej dynamice.
+
+Testy 0.8.1 obejmują m.in. nieaktualną godzinę, cofanie na granicy rund losowania, ochronę przed przyspieszeniem po automatycznym podziale BPM i korektę w trakcie odtwarzania. W przeglądarce sprawdzamy też odliczanie w osobnym oknie, trzy rozmiary i brak tytułów na ekranie dla sali.
 
 Testy 0.8.0 sprawdzają wybór kanału, odrzucanie niepoprawnych danych i uszkodzonych plików, blokadę podczas sesji oraz zgodę na uruchomienie instalatora. W teście interfejsu odpowiedzi Windows są symulowane. Pełny test pobierania z aplikacji wymaga opublikowania kolejnego wydania.
 
