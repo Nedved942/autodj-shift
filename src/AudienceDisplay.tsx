@@ -11,9 +11,13 @@ function Name({name,primary=false}:{name:string;primary?:boolean}){
     const node=box.current!,text=node.firstElementChild as HTMLElement
     function fit(){
       text.style.fontSize=''
-      if(text.offsetWidth>node.clientWidth){
-        text.style.fontSize=(node.clientWidth/text.offsetWidth*99)+'%'
-      }
+      text.style.transform=''
+      const available=node.clientWidth
+      if(!available||text.offsetWidth<=available)return
+      text.style.fontSize=(available/text.offsetWidth*99)+'%'
+      // Font hinting can round each glyph up on very small screens.
+      const width=text.getBoundingClientRect().width
+      if(width>available)text.style.transform='scaleX('+available/width+')'
     }
     fit()
     const observer=new ResizeObserver(fit)
@@ -32,7 +36,7 @@ export function AudienceDisplay({screen,fullscreen}:{screen:Screen;fullscreen:()
     <div className="aud-copy">
       <div className="aud-on"><AudioLines aria-hidden="true"/>{status}</div>
       <Name name={style} primary/>
-      <div className="aud-next">{next?<><span><ArrowRight aria-hidden="true"/>Następnie</span>
+      <div className="aud-next" data-long={next.length>9}>{next?<><span><ArrowRight aria-hidden="true"/>Następnie</span>
         <Name name={next}/></>:<span>Gramy do końca imprezy</span>}</div>
     </div>
     <div className="aud-clock" role="timer">

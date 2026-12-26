@@ -31,6 +31,7 @@ try{
  const files=p.locator('input[type=file]')
  await files.nth(0).setInputFiles([audio('secret 01.wav',60),audio('secret 02.wav',60)])
  await files.nth(1).setInputFiles(audio('secret mix.wav',30))
+ await p.getByLabel('Nazwa stylu 2').fill('Brazilian Zouk')
  await click('Tempo · Bachata');await p.getByLabel('Suwak BPM').press('Home')
  await click('Zastosuj tempo')
  await p.locator('.bpms').waitFor()
@@ -46,8 +47,12 @@ try{
  for(const [width,height] of [[640,240],[300,170],[300,200],[320,480],[1154,255],[1920,1080]]){
    await monitor.setViewportSize({width,height})
    assert.equal(await monitor.locator('.aud-style').innerText(),'Bachata')
-   assert.equal(await monitor.locator('.aud-next b').innerText(),'Zouk')
+   assert.equal(await monitor.locator('.aud-next b').innerText(),'Brazilian Zouk')
    await monitor.evaluate(()=>document.fonts.ready)
+   if(width===300)assert(await monitor.locator('.aud-next b').evaluate(e=>{
+     const name=e.getBoundingClientRect(),label=document.querySelector('.aud-next span').getBoundingClientRect()
+     return name.top>=label.bottom&&parseFloat(getComputedStyle(e).fontSize)>=11
+   }))
    assert(await monitor.locator('.aud-clock').evaluate(e=>{
      const r=e.getBoundingClientRect()
      const copy=document.querySelector('.aud-copy').getBoundingClientRect()

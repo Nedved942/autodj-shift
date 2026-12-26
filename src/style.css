@@ -379,7 +379,7 @@ header .flex:has([aria-label="Ekran dla sali"]){gap:10px}
 .aud-on .lucide,.aud-next .lucide{height:1.2em;width:1.2em}
 .aud-style,.aud-next-name{width:100%;min-width:0;line-height:1;font-family:var(--display)}
 .aud-style{font-size:min(29cqi,31vh);letter-spacing:-.06em}
-.aud-style b,.aud-next-name b{display:inline-block;vertical-align:middle;white-space:nowrap;line-height:1.1;letter-spacing:-.046em}
+.aud-style b,.aud-next-name b{display:inline-block;transform-origin:left center;vertical-align:middle;white-space:nowrap;line-height:1.1;letter-spacing:-.046em}
 .aud-next{width:100%;min-width:0;gap:.65em;font-size:max(11px,min(6.5cqi,6.7vh));margin-top:min(1.7vw,5vh)}
 .aud-next span{flex:none;color:#b9c3d8;gap:.55em;font-weight:500}
 .aud-next .lucide{color:var(--tone)}
@@ -402,6 +402,10 @@ header .flex:has([aria-label="Ekran dla sali"]){gap:10px}
   .aud-next{flex-direction:column;align-items:start;gap:.45em}
   .aud-next-name{font-size:min(10.5cqi,8vh)}
   .aud-copy{gap:4vw}
+}
+@media(max-width:520px) and (min-aspect-ratio:3/2){
+  .aud-next[data-long=true]{flex-direction:column;align-items:start;gap:.25em}
+  .aud-next[data-long=true] .aud-next-name{font-size:min(10.5cqi,9vh)}
 }
 @media(max-aspect-ratio:11/10){
   .audience{--diameter:min(76vw,49vh);grid-template-columns:1fr;grid-template-rows:auto auto;
